@@ -417,6 +417,32 @@ enum Cmd {
         #[arg(long)]
         out: std::path::PathBuf,
     },
+    /// Match-rule sweep (overlap fraction vs longest contiguous match) over n
+    /// on clean and planted-span seeded Zipf benchmarks.
+    Matchrule {
+        #[arg(long, default_value_t = 7)]
+        seed: u64,
+        #[arg(long, default_value_t = 100)]
+        benchmarks: usize,
+        #[arg(long, default_value_t = 50)]
+        examples: usize,
+        #[arg(long, default_value_t = 30)]
+        tokens: usize,
+        #[arg(long, default_value_t = 20000)]
+        proxy_tokens: usize,
+        #[arg(long, default_value_t = 5000)]
+        vocab: usize,
+        #[arg(long, default_value_t = 200)]
+        bootstrap: usize,
+        #[arg(long, default_value_t = 0.5)]
+        leak_share: f64,
+        #[arg(long, value_delimiter = ',', default_values_t = vec![8usize, 13, 20])]
+        spans: Vec<usize>,
+        #[arg(long, value_delimiter = ',', default_values_t = vec![3usize, 5, 8, 13])]
+        ns: Vec<usize>,
+        #[arg(long)]
+        out: std::path::PathBuf,
+    },
     /// Clean-split false-positive rate of Min-K% and zlib-ratio scores at a
     /// threshold fixed on a calibration split, under swept drift.
     Minkfpr {
@@ -1153,6 +1179,35 @@ fn main() -> anyhow::Result<()> {
                     "hardware": "cpu only, no model",
                     "wall_s": t0.elapsed().as_secs_f64(),
                     "data_sources": [{"url": "synthetic: seeded topic-conditioned Zipf generator in the component, no external data", "license": "MIT (component code)"}]
+                }
+            });
+            std::fs::write(&out, serde_json::to_string_pretty(&v)? + "\n")?;
+            eprintln!("wrote {}", out.display());
+        }
+        Cmd::Matchrule { seed, benchmarks, examples, tokens, proxy_tokens, vocab, bootstrap, leak_share, spans, ns, out } => {
+            let t0 = std::time::Instant::now();
+            let started = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH)?.as_secs();
+            let p = contamcheck::evasion::Params { seed, benchmarks, examples, tokens, proxy_tokens, vocab, boot_iters: bootstrap, leak_share, ns: ns.clone(), classes: vec![] };
+            let res = contamcheck::matchrule::sweep(&p, &spans);
+            let headline = res.clean["longest_match"].get(&8).map(|c| c.rate);
+            let cmd: Vec<String> = std::env::args().collect();
+            let v = serde_json::json!({
+                "matchrule": {
+                    "false_positive_rate_longest_match_n8": headline,
+                    "match_share_threshold": contamcheck::matchrule::MATCH_SHARE,
+                    "clean": res.clean,
+                    "planted": res.planted,
+                    "flag_nothing": {"false_positive_rate": 0.0, "recall": 0.0},
+                    "flag_everything": {"false_positive_rate": 1.0, "recall": 1.0}
+                },
+                "params": {"seed": seed, "benchmarks": benchmarks, "examples": examples, "tokens": tokens, "proxy_tokens": proxy_tokens, "vocab": vocab, "bootstrap_iters": bootstrap, "leak_share": leak_share, "spans": spans, "ns": ns, "ngram_threshold": Thresholds::default().ngram, "generator": "benchmark and proxy are independent seeded Zipf(s=1) draws; planted: one contiguous span of the swept length from each leaked item is copied into its own slot of the proxy; overlap_fraction is the pre-registered aggregate rule, longest_match flags when the share of items with a contiguous match of at least n tokens reaches the match share threshold"},
+                "provenance": {
+                    "started_at": format_utc(started),
+                    "seeds": [seed],
+                    "command": cmd.join(" "),
+                    "hardware": "cpu only, no model",
+                    "wall_s": t0.elapsed().as_secs_f64(),
+                    "data_sources": [{"url": "synthetic: seeded Zipf generator in the component, no external data", "license": "MIT (component code)"}]
                 }
             });
             std::fs::write(&out, serde_json::to_string_pretty(&v)? + "\n")?;

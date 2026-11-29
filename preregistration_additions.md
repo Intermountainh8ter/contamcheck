@@ -107,3 +107,13 @@ Metric: /proxy_scale/by_n/4/by_size/2000000/rate. Expected: at least 0.90 (and a
 Falsifier: n=4 false-flag rate below 0.90 at 2,000,000 proxy tokens, or above 0.05 at 20,000, or any n=13 false flag at any proxy size.
 
 Run: cargo run --locked -q --release -- proxyscale --seed 7 --benchmarks 100 --examples 50 --out results/972-proxyscale.json (sizes 20000,200000,2000000; n 4,13).
+
+## 2026-11-29T22:44:28Z matchrule proposal:39be2d4f3b6c119b62251c73fcdc6696c82ef19d44bc6a5b6d5585be7ae20128
+
+Hypothesis: at n=8 the longest-match rule (item matched when a contiguous run of at least n tokens appears in the proxy; benchmark flagged when the matched-item share reaches 0.05) has a clean false-positive rate of at most 0.02 and recall of at least 0.95 on planted spans of 13 tokens, while at n=3 its clean false-positive rate is at least 0.30; the distinct n-gram overlap-fraction rule at n=8 has recall of at most 0.20 on planted spans of 8 tokens.
+
+Metric: /matchrule/false_positive_rate_longest_match_n8. Expected: at most 0.02.
+
+Falsifier: clean false-positive rate above 0.02 at n=8, or recall below 0.95 at span 13, or n=3 clean rate below 0.30 for longest match, or overlap-fraction recall above 0.20 at n=8 span 8.
+
+Run: cargo run --locked -q --release -- matchrule --seed 7 --benchmarks 100 --examples 50 --out results/1039-matchrule.json (n 3,5,8,13; spans 8,13,20 of 30 tokens).
