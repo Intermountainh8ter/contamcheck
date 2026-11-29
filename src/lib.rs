@@ -16,6 +16,7 @@ pub mod leakcurve;
 pub mod minkfpr;
 pub mod nullcal;
 pub mod paracurve;
+pub mod topicfpr;
 pub mod unionfpr;
 
 use rand::SeedableRng;

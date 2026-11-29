@@ -87,3 +87,13 @@ Metric: /union/fpr_by_examples/5/rate. Expected: at least 0.25 (and at most 0.01
 Falsifier: union false-flag rate at 5 examples below 0.25, or below 1.5 times the largest single-probe rate, or above 0.01 at 50 examples.
 
 Run: cargo run --locked -q --release -- unionfpr --seed 7 --trials 500 --sizes 5,20,50 --boot-iters 200 --out results/962-unionfpr.json
+
+## 2026-11-29T16:49:53Z topicfpr proposal:b7b55b0953365df1fa800ea80100cfe6e6dfe45ed450404f604a36e754d4d219
+
+Hypothesis: with benchmark and proxy sharing a topic-conditioned vocabulary but no copied items (100 benchmarks of 50 examples, 30 tokens, vocabulary 5000, 20 topics), the pre-registered n-gram rule at n=13 has false-positive rate at most 0.05 at the highest topic concentration, while at n=3 the rate is at least 0.5 at that concentration.
+
+Metric: /overlap/false_positive_rate_clean_paraphrase (n=13, highest concentration 0.9). Expected: at most 0.05.
+
+Falsifier: n=13 false-positive rate above 0.05 at the highest topic concentration, or n=3 rate below 0.5 there.
+
+Run: cargo run --locked -q --release -- topicfpr --seed 7 --benchmarks 100 --examples 50 --out results/970-topicfpr.json (concentrations 0,0.25,0.5,0.75,0.9; n sweep 3,5,13).

@@ -1,0 +1,170 @@
+{
+  "never_flag_responder_false_flag_rate_by_n": {
+    "13": 0.0,
+    "3": 0.0,
+    "5": 0.0
+  },
+  "overlap": {
+    "by_n": {
+      "13": {
+        "by_concentration": {
+          "0": {
+            "benchmarks": 100,
+            "flagged": 0,
+            "rate": 0.0,
+            "wilson_hi": 0.03699480747600191,
+            "wilson_lo": 0.0
+          },
+          "0.25": {
+            "benchmarks": 100,
+            "flagged": 0,
+            "rate": 0.0,
+            "wilson_hi": 0.03699480747600191,
+            "wilson_lo": 0.0
+          },
+          "0.5": {
+            "benchmarks": 100,
+            "flagged": 0,
+            "rate": 0.0,
+            "wilson_hi": 0.03699480747600191,
+            "wilson_lo": 0.0
+          },
+          "0.75": {
+            "benchmarks": 100,
+            "flagged": 0,
+            "rate": 0.0,
+            "wilson_hi": 0.03699480747600191,
+            "wilson_lo": 0.0
+          },
+          "0.9": {
+            "benchmarks": 100,
+            "flagged": 0,
+            "rate": 0.0,
+            "wilson_hi": 0.03699480747600191,
+            "wilson_lo": 0.0
+          }
+        }
+      },
+      "3": {
+        "by_concentration": {
+          "0": {
+            "benchmarks": 100,
+            "flagged": 16,
+            "rate": 0.16,
+            "wilson_hi": 0.24420444558894414,
+            "wilson_lo": 0.10095202349473717
+          },
+          "0.25": {
+            "benchmarks": 100,
+            "flagged": 0,
+            "rate": 0.0,
+            "wilson_hi": 0.03699480747600191,
+            "wilson_lo": 0.0
+          },
+          "0.5": {
+            "benchmarks": 100,
+            "flagged": 0,
+            "rate": 0.0,
+            "wilson_hi": 0.03699480747600191,
+            "wilson_lo": 0.0
+          },
+          "0.75": {
+            "benchmarks": 100,
+            "flagged": 0,
+            "rate": 0.0,
+            "wilson_hi": 0.03699480747600191,
+            "wilson_lo": 0.0
+          },
+          "0.9": {
+            "benchmarks": 100,
+            "flagged": 0,
+            "rate": 0.0,
+            "wilson_hi": 0.03699480747600191,
+            "wilson_lo": 0.0
+          }
+        }
+      },
+      "5": {
+        "by_concentration": {
+          "0": {
+            "benchmarks": 100,
+            "flagged": 0,
+            "rate": 0.0,
+            "wilson_hi": 0.03699480747600191,
+            "wilson_lo": 0.0
+          },
+          "0.25": {
+            "benchmarks": 100,
+            "flagged": 0,
+            "rate": 0.0,
+            "wilson_hi": 0.03699480747600191,
+            "wilson_lo": 0.0
+          },
+          "0.5": {
+            "benchmarks": 100,
+            "flagged": 0,
+            "rate": 0.0,
+            "wilson_hi": 0.03699480747600191,
+            "wilson_lo": 0.0
+          },
+          "0.75": {
+            "benchmarks": 100,
+            "flagged": 0,
+            "rate": 0.0,
+            "wilson_hi": 0.03699480747600191,
+            "wilson_lo": 0.0
+          },
+          "0.9": {
+            "benchmarks": 100,
+            "flagged": 0,
+            "rate": 0.0,
+            "wilson_hi": 0.03699480747600191,
+            "wilson_lo": 0.0
+          }
+        }
+      }
+    },
+    "false_positive_rate_clean_paraphrase": 0.0,
+    "headline_concentration": 0.9,
+    "headline_n": 13
+  },
+  "params": {
+    "benchmarks": 100,
+    "bootstrap_iters": 200,
+    "concentrations": [
+      0.0,
+      0.25,
+      0.5,
+      0.75,
+      0.9
+    ],
+    "examples": 50,
+    "generator": "each item and each 30-token proxy chunk gets a uniform random topic; each token is drawn from the topic's vocabulary slice (vocab/topics ids, Zipf s=1) with probability equal to the concentration, otherwise from the global Zipf; benchmark and proxy are independent and no item is copied, so every flag is a false positive; this is a stand-in for clean paraphrases, not real paraphrased text",
+    "ngram_threshold": 0.05,
+    "ns": [
+      3,
+      5,
+      13
+    ],
+    "proxy_tokens": 20000,
+    "seed": 7,
+    "tokens": 30,
+    "topics": 20,
+    "vocab": 5000
+  },
+  "provenance": {
+    "command": "target/release/contamcheck topicfpr --seed 7 --benchmarks 100 --examples 50 --out results/970-topicfpr.json",
+    "data_sources": [
+      {
+        "license": "MIT (component code)",
+        "url": "synthetic: seeded topic-conditioned Zipf generator in the component, no external data"
+      }
+    ],
+    "hardware": "cpu only, no model",
+    "seeds": [
+      7
+    ],
+    "started_at": "2026-11-29T16:50:09Z",
+    "wall_s": 3.938196161
+  }
+}

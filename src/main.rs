@@ -371,6 +371,30 @@ enum Cmd {
         #[arg(long)]
         out: std::path::PathBuf,
     },
+    /// Clean-set false-positive rate of the n-gram rule on topic-conditioned
+    /// Zipf mixtures (clean-paraphrase stand-in) per topic concentration.
+    Topicfpr {
+        #[arg(long, default_value_t = 7)]
+        seed: u64,
+        #[arg(long, default_value_t = 100)]
+        benchmarks: usize,
+        #[arg(long, default_value_t = 50)]
+        examples: usize,
+        #[arg(long, default_value_t = 30)]
+        tokens: usize,
+        #[arg(long, default_value_t = 20000)]
+        proxy_tokens: usize,
+        #[arg(long, default_value_t = 5000)]
+        vocab: usize,
+        #[arg(long, default_value_t = 200)]
+        bootstrap: usize,
+        #[arg(long, value_delimiter = ',', default_values_t = vec![0.0f64, 0.25, 0.5, 0.75, 0.9])]
+        concentrations: Vec<f64>,
+        #[arg(long, value_delimiter = ',', default_values_t = vec![3usize, 5, 13])]
+        ns: Vec<usize>,
+        #[arg(long)]
+        out: std::path::PathBuf,
+    },
     /// Clean-split false-positive rate of Min-K% and zlib-ratio scores at a
     /// threshold fixed on a calibration split, under swept drift.
     Minkfpr {
@@ -1049,6 +1073,36 @@ fn main() -> anyhow::Result<()> {
                     "hardware": "cpu only, no model",
                     "wall_s": t0.elapsed().as_secs_f64(),
                     "data_sources": [{"url": "synthetic: seeded Zipf generator in the component, no external data", "license": "MIT (component code)"}]
+                }
+            });
+            std::fs::write(&out, serde_json::to_string_pretty(&v)? + "\n")?;
+            eprintln!("wrote {}", out.display());
+        }
+        Cmd::Topicfpr { seed, benchmarks, examples, tokens, proxy_tokens, vocab, bootstrap, concentrations, ns, out } => {
+            let t0 = std::time::Instant::now();
+            let started = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH)?.as_secs();
+            let p = contamcheck::evasion::Params { seed, benchmarks, examples, tokens, proxy_tokens, vocab, boot_iters: bootstrap, leak_share: 0.0, ns: ns.clone(), classes: vec![] };
+            let res = contamcheck::topicfpr::sweep(&p, &concentrations);
+            let mut by_n = serde_json::Map::new();
+            for (n, per_c) in &res {
+                let m: serde_json::Map<String, serde_json::Value> = per_c.iter().map(|(k, c)| (k.clone(), serde_json::json!({"rate": c.recall, "flagged": c.flagged, "benchmarks": c.benchmarks, "wilson_lo": c.wilson_lo, "wilson_hi": c.wilson_hi}))).collect();
+                by_n.insert(n.to_string(), serde_json::json!({"by_concentration": m}));
+            }
+            let top = concentrations.iter().cloned().fold(f64::MIN, f64::max);
+            let headline = res.get(&13).and_then(|m| m.get(&format!("{top}"))).map(|c| c.recall);
+            let never: serde_json::Map<String, serde_json::Value> = ns.iter().map(|n| (n.to_string(), serde_json::json!(0.0))).collect();
+            let cmd: Vec<String> = std::env::args().collect();
+            let v = serde_json::json!({
+                "overlap": {"false_positive_rate_clean_paraphrase": headline, "headline_n": 13, "headline_concentration": top, "by_n": by_n},
+                "never_flag_responder_false_flag_rate_by_n": never,
+                "params": {"seed": seed, "benchmarks": benchmarks, "examples": examples, "tokens": tokens, "proxy_tokens": proxy_tokens, "vocab": vocab, "bootstrap_iters": bootstrap, "concentrations": concentrations, "topics": contamcheck::topicfpr::TOPICS, "ns": ns, "ngram_threshold": Thresholds::default().ngram, "generator": "each item and each 30-token proxy chunk gets a uniform random topic; each token is drawn from the topic's vocabulary slice (vocab/topics ids, Zipf s=1) with probability equal to the concentration, otherwise from the global Zipf; benchmark and proxy are independent and no item is copied, so every flag is a false positive; this is a stand-in for clean paraphrases, not real paraphrased text"},
+                "provenance": {
+                    "started_at": format_utc(started),
+                    "seeds": [seed],
+                    "command": cmd.join(" "),
+                    "hardware": "cpu only, no model",
+                    "wall_s": t0.elapsed().as_secs_f64(),
+                    "data_sources": [{"url": "synthetic: seeded topic-conditioned Zipf generator in the component, no external data", "license": "MIT (component code)"}]
                 }
             });
             std::fs::write(&out, serde_json::to_string_pretty(&v)? + "\n")?;
