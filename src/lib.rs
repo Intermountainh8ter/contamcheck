@@ -16,6 +16,7 @@ pub mod leakcurve;
 pub mod minkfpr;
 pub mod nullcal;
 pub mod paracurve;
+pub mod unionfpr;
 
 use rand::SeedableRng;
 use rand_pcg::Pcg64Mcg;

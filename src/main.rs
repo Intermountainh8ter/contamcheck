@@ -391,6 +391,20 @@ enum Cmd {
         #[arg(long)]
         out: std::path::PathBuf,
     },
+    /// False-positive rate of the any-probe-flags rule on clean simulated
+    /// benchmarks, per probe and for the union, swept over benchmark size.
+    Unionfpr {
+        #[arg(long, default_value_t = 7)]
+        seed: u64,
+        #[arg(long, default_value_t = 500)]
+        trials: usize,
+        #[arg(long, value_delimiter = ',', default_values_t = vec![5usize, 20, 50])]
+        sizes: Vec<usize>,
+        #[arg(long, default_value_t = 200)]
+        boot_iters: usize,
+        #[arg(long)]
+        out: std::path::PathBuf,
+    },
     Version,
 }
 
@@ -1054,6 +1068,35 @@ fn main() -> anyhow::Result<()> {
             let v = serde_json::json!({
                 "false_positive": {"by_score": by_score},
                 "params": {"seed": seed, "trials": trials, "examples": examples, "tokens": tokens, "k": k, "target_fpr": target_fpr, "drifts": drifts, "example_sd": contamcheck::minkfpr::EXAMPLE_SD, "token_sd": contamcheck::minkfpr::TOKEN_SD, "mean_logprob": contamcheck::minkfpr::MEAN_LOGPROB, "generator": "per-token log-prob = mean + example effect + token noise (normal); drift shifts the clean split by drift times the per-token marginal sd; zlib score is mean log-prob over an independent uniform(0.5,1.5) complexity factor (stand-in, not real zlib); threshold is the calibration-split quantile at the target rate; every flag on a clean example is a false positive; always_flag is the degenerate audit"},
+                "provenance": {
+                    "started_at": format_utc(started),
+                    "seeds": [seed],
+                    "command": cmd.join(" "),
+                    "hardware": "cpu only, no model",
+                    "wall_s": t0.elapsed().as_secs_f64(),
+                    "data_sources": [{"url": "synthetic: seeded generator in the component, no external data", "license": "MIT (component code)"}]
+                }
+            });
+            std::fs::write(&out, serde_json::to_string_pretty(&v)? + "\n")?;
+            eprintln!("wrote {}", out.display());
+        }
+        Cmd::Unionfpr { seed, trials, sizes, boot_iters, out } => {
+            let t0 = std::time::Instant::now();
+            let started = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH)?.as_secs();
+            let p = contamcheck::unionfpr::Params { seed, trials, boot_iters };
+            let cj = |c: &contamcheck::unionfpr::Cell| serde_json::json!({"rate": c.rate, "flagged": c.flagged, "n": c.n, "wilson_lo": c.wilson_lo, "wilson_hi": c.wilson_hi});
+            let mut by_size = serde_json::Map::new();
+            let mut by_probe = serde_json::Map::new();
+            for &e in &sizes {
+                let r = contamcheck::unionfpr::run_size(&p, e);
+                by_size.insert(e.to_string(), cj(&r.union));
+                by_probe.insert(e.to_string(), serde_json::json!({"ngram": cj(&r.ngram), "echo": cj(&r.echo), "loss_delta": cj(&r.loss_delta), "always_flag": cj(&r.always_flag)}));
+            }
+            let cmd: Vec<String> = std::env::args().collect();
+            let v = serde_json::json!({
+                "union": {"fpr_by_examples": by_size},
+                "single_probe": {"fpr_by_examples": by_probe},
+                "params": {"seed": seed, "trials": trials, "sizes": sizes, "boot_iters": boot_iters, "null_mean_share": contamcheck::unionfpr::NULL_MEAN_SHARE, "generator": "per-example signal of each probe is i.i.d. normal with mean 0.5 x its pre-registered threshold and sd equal to that threshold, independent across probes; the unmodified aggregate rule is applied; every flag on a clean benchmark is a false positive; always_flag is the degenerate audit"},
                 "provenance": {
                     "started_at": format_utc(started),
                     "seeds": [seed],

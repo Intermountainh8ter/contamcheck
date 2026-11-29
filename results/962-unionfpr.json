@@ -1,0 +1,148 @@
+{
+  "params": {
+    "boot_iters": 200,
+    "generator": "per-example signal of each probe is i.i.d. normal with mean 0.5 x its pre-registered threshold and sd equal to that threshold, independent across probes; the unmodified aggregate rule is applied; every flag on a clean benchmark is a false positive; always_flag is the degenerate audit",
+    "null_mean_share": 0.5,
+    "seed": 7,
+    "sizes": [
+      5,
+      20,
+      50
+    ],
+    "trials": 500
+  },
+  "provenance": {
+    "command": "target/release/contamcheck unionfpr --seed 7 --trials 500 --sizes 5,20,50 --boot-iters 200 --out results/962-unionfpr.json",
+    "data_sources": [
+      {
+        "license": "MIT (component code)",
+        "url": "synthetic: seeded generator in the component, no external data"
+      }
+    ],
+    "hardware": "cpu only, no model",
+    "seeds": [
+      7
+    ],
+    "started_at": "2026-11-29T16:15:36Z",
+    "wall_s": 0.139955041
+  },
+  "single_probe": {
+    "fpr_by_examples": {
+      "20": {
+        "always_flag": {
+          "flagged": 500,
+          "n": 500,
+          "rate": 1.0,
+          "wilson_hi": 0.9999999999999999,
+          "wilson_lo": 0.9923753814690964
+        },
+        "echo": {
+          "flagged": 6,
+          "n": 500,
+          "rate": 0.012,
+          "wilson_hi": 0.025930707718986326,
+          "wilson_lo": 0.0055109199671753584
+        },
+        "loss_delta": {
+          "flagged": 8,
+          "n": 500,
+          "rate": 0.016,
+          "wilson_hi": 0.03125147541771118,
+          "wilson_lo": 0.008129155320203278
+        },
+        "ngram": {
+          "flagged": 5,
+          "n": 500,
+          "rate": 0.01,
+          "wilson_hi": 0.023193435378764938,
+          "wilson_lo": 0.004278690781520357
+        }
+      },
+      "5": {
+        "always_flag": {
+          "flagged": 500,
+          "n": 500,
+          "rate": 1.0,
+          "wilson_hi": 0.9999999999999999,
+          "wilson_lo": 0.9923753814690964
+        },
+        "echo": {
+          "flagged": 45,
+          "n": 500,
+          "rate": 0.09,
+          "wilson_hi": 0.11830999160537325,
+          "wilson_lo": 0.0679421955899675
+        },
+        "loss_delta": {
+          "flagged": 46,
+          "n": 500,
+          "rate": 0.092,
+          "wilson_hi": 0.12053932221976234,
+          "wilson_lo": 0.0696823665014548
+        },
+        "ngram": {
+          "flagged": 55,
+          "n": 500,
+          "rate": 0.11,
+          "wilson_hi": 0.140456185865928,
+          "wilson_lo": 0.08549101658817662
+        }
+      },
+      "50": {
+        "always_flag": {
+          "flagged": 500,
+          "n": 500,
+          "rate": 1.0,
+          "wilson_hi": 0.9999999999999999,
+          "wilson_lo": 0.9923753814690964
+        },
+        "echo": {
+          "flagged": 0,
+          "n": 500,
+          "rate": 0.0,
+          "wilson_hi": 0.007624618530903363,
+          "wilson_lo": 0.0
+        },
+        "loss_delta": {
+          "flagged": 0,
+          "n": 500,
+          "rate": 0.0,
+          "wilson_hi": 0.007624618530903363,
+          "wilson_lo": 0.0
+        },
+        "ngram": {
+          "flagged": 0,
+          "n": 500,
+          "rate": 0.0,
+          "wilson_hi": 0.007624618530903363,
+          "wilson_lo": 0.0
+        }
+      }
+    }
+  },
+  "union": {
+    "fpr_by_examples": {
+      "20": {
+        "flagged": 19,
+        "n": 500,
+        "rate": 0.038,
+        "wilson_hi": 0.0585852253992656,
+        "wilson_lo": 0.024459922123289107
+      },
+      "5": {
+        "flagged": 128,
+        "n": 500,
+        "rate": 0.256,
+        "wilson_hi": 0.29601373518767854,
+        "wilson_lo": 0.21970707865540234
+      },
+      "50": {
+        "flagged": 0,
+        "n": 500,
+        "rate": 0.0,
+        "wilson_hi": 0.007624618530903363,
+        "wilson_lo": 0.0
+      }
+    }
+  }
+}

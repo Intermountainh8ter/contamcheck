@@ -77,3 +77,13 @@ Metric: /false_positive/by_score/mink/by_drift/0.25/rate. Expected: at least 0.1
 Falsifier: Min-K% clean-split false positive rate at drift 0.25 below 0.15, or above 0.08 at drift 0, on the seeded set.
 
 Run: cargo run --locked -q --release -- minkfpr --seed 7 --trials 100 --examples 200 --tokens 64 --target-fpr 0.05 --drifts 0,0.1,0.25,0.5 --out results/830-minkfpr.json
+
+## 2026-11-29T16:15:22Z unionfpr proposal:c24fffb7e13b1279af75782f4d8c60a91f153514348cbf32940e731cc626f240
+
+Hypothesis: on clean simulated benchmarks where each of the three probes has an i.i.d. normal per-example null signal (mean 0.5 x its pre-registered threshold, sd equal to its threshold) and the unmodified `aggregate` rule is applied (bootstrap 200 iters, 500 trials per size, seed 7), the union false-flag rate is at least 0.25 at 5 examples per benchmark and at most 0.01 at 50, and at 5 examples it is at least 1.5 times the largest single-probe rate.
+
+Metric: /union/fpr_by_examples/5/rate. Expected: at least 0.25 (and at most 0.01 at 50 examples).
+
+Falsifier: union false-flag rate at 5 examples below 0.25, or below 1.5 times the largest single-probe rate, or above 0.01 at 50 examples.
+
+Run: cargo run --locked -q --release -- unionfpr --seed 7 --trials 500 --sizes 5,20,50 --boot-iters 200 --out results/962-unionfpr.json
