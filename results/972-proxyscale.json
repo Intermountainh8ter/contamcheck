@@ -1,0 +1,100 @@
+{
+  "never_flag_responder_false_flag_rate_by_n": {
+    "13": 0.0,
+    "4": 0.0
+  },
+  "params": {
+    "benchmarks": 100,
+    "bootstrap_iters": 200,
+    "examples": 50,
+    "generator": "benchmark and proxy are independent draws from one Zipf(s=1) distribution; no item is copied, so every flag is a false positive; only the proxy token count varies",
+    "ngram_threshold": 0.05,
+    "ns": [
+      4,
+      13
+    ],
+    "seed": 7,
+    "tokens": 30,
+    "vocab": 5000
+  },
+  "provenance": {
+    "command": "target/release/contamcheck proxyscale --seed 7 --benchmarks 100 --examples 50 --out results/972-proxyscale.json",
+    "data_sources": [
+      {
+        "license": "MIT (component code)",
+        "url": "synthetic: seeded Zipf generator in the component, no external data"
+      }
+    ],
+    "hardware": "cpu only, no model",
+    "seeds": [
+      7
+    ],
+    "started_at": "2026-11-29T16:57:36Z",
+    "wall_s": 200.484207435
+  },
+  "proxy_scale": {
+    "by_n": {
+      "13": {
+        "by_size": {
+          "20000": {
+            "benchmarks": 100,
+            "flagged": 0,
+            "mean_overlap": 0.0,
+            "rate": 0.0,
+            "wilson_hi": 0.03699480747600191,
+            "wilson_lo": 0.0
+          },
+          "200000": {
+            "benchmarks": 100,
+            "flagged": 0,
+            "mean_overlap": 0.0,
+            "rate": 0.0,
+            "wilson_hi": 0.03699480747600191,
+            "wilson_lo": 0.0
+          },
+          "2000000": {
+            "benchmarks": 100,
+            "flagged": 0,
+            "mean_overlap": 0.0,
+            "rate": 0.0,
+            "wilson_hi": 0.03699480747600191,
+            "wilson_lo": 0.0
+          }
+        }
+      },
+      "4": {
+        "by_size": {
+          "20000": {
+            "benchmarks": 100,
+            "flagged": 0,
+            "mean_overlap": 0.002149572649572648,
+            "rate": 0.0,
+            "wilson_hi": 0.03699480747600191,
+            "wilson_lo": 0.0
+          },
+          "200000": {
+            "benchmarks": 100,
+            "flagged": 0,
+            "mean_overlap": 0.010779202279202277,
+            "rate": 0.0,
+            "wilson_hi": 0.03699480747600191,
+            "wilson_lo": 0.0
+          },
+          "2000000": {
+            "benchmarks": 100,
+            "flagged": 2,
+            "mean_overlap": 0.03583817663817662,
+            "rate": 0.02,
+            "wilson_hi": 0.07001316294199365,
+            "wilson_lo": 0.005501852234968185
+          }
+        }
+      }
+    },
+    "sizes": [
+      20000,
+      200000,
+      2000000
+    ]
+  }
+}

@@ -371,6 +371,28 @@ enum Cmd {
         #[arg(long)]
         out: std::path::PathBuf,
     },
+    /// Clean-set false-flag rate of the n-gram rule per training-proxy size
+    /// on independent seeded Zipf text.
+    Proxyscale {
+        #[arg(long, default_value_t = 7)]
+        seed: u64,
+        #[arg(long, default_value_t = 100)]
+        benchmarks: usize,
+        #[arg(long, default_value_t = 50)]
+        examples: usize,
+        #[arg(long, default_value_t = 30)]
+        tokens: usize,
+        #[arg(long, default_value_t = 5000)]
+        vocab: usize,
+        #[arg(long, default_value_t = 200)]
+        bootstrap: usize,
+        #[arg(long, value_delimiter = ',', default_values_t = vec![20000usize, 200000, 2000000])]
+        sizes: Vec<usize>,
+        #[arg(long, value_delimiter = ',', default_values_t = vec![4usize, 13])]
+        ns: Vec<usize>,
+        #[arg(long)]
+        out: std::path::PathBuf,
+    },
     /// Clean-set false-positive rate of the n-gram rule on topic-conditioned
     /// Zipf mixtures (clean-paraphrase stand-in) per topic concentration.
     Topicfpr {
@@ -1066,6 +1088,34 @@ fn main() -> anyhow::Result<()> {
                 "datedrift": {"by_n": by_n},
                 "never_flag_responder_false_flag_rate_by_n": never,
                 "params": {"seed": seed, "benchmarks": benchmarks, "examples": examples, "tokens": tokens, "proxy_tokens": proxy_tokens, "vocab": vocab, "bootstrap_iters": bootstrap, "shifts": shifts, "ns": ns, "ngram_threshold": Thresholds::default().ngram, "generator": "independent Zipf(s=1) draws for benchmark and proxy; round(shift*vocab) vocabulary ids chosen by seed are shuffled among themselves in the proxy; no item is copied, so every flag is a false positive"},
+                "provenance": {
+                    "started_at": format_utc(started),
+                    "seeds": [seed],
+                    "command": cmd.join(" "),
+                    "hardware": "cpu only, no model",
+                    "wall_s": t0.elapsed().as_secs_f64(),
+                    "data_sources": [{"url": "synthetic: seeded Zipf generator in the component, no external data", "license": "MIT (component code)"}]
+                }
+            });
+            std::fs::write(&out, serde_json::to_string_pretty(&v)? + "\n")?;
+            eprintln!("wrote {}", out.display());
+        }
+        Cmd::Proxyscale { seed, benchmarks, examples, tokens, vocab, bootstrap, sizes, ns, out } => {
+            let t0 = std::time::Instant::now();
+            let started = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH)?.as_secs();
+            let p = contamcheck::nullcal::Params { seed, benchmarks, examples, tokens, proxy_tokens: 0, vocab, boot_iters: bootstrap, ns: ns.clone() };
+            let res = contamcheck::proxyscale::sweep(&p, &sizes);
+            let mut by_n = serde_json::Map::new();
+            for (n, per_size) in &res {
+                let m: serde_json::Map<String, serde_json::Value> = per_size.iter().map(|(s, c)| (s.to_string(), serde_json::json!({"rate": c.rate, "flagged": c.flagged, "benchmarks": c.benchmarks, "wilson_lo": c.wilson_lo, "wilson_hi": c.wilson_hi, "mean_overlap": c.mean_overlap}))).collect();
+                by_n.insert(n.to_string(), serde_json::json!({"by_size": m}));
+            }
+            let never: serde_json::Map<String, serde_json::Value> = ns.iter().map(|n| (n.to_string(), serde_json::json!(0.0))).collect();
+            let cmd: Vec<String> = std::env::args().collect();
+            let v = serde_json::json!({
+                "proxy_scale": {"by_n": by_n, "sizes": sizes},
+                "never_flag_responder_false_flag_rate_by_n": never,
+                "params": {"seed": seed, "benchmarks": benchmarks, "examples": examples, "tokens": tokens, "vocab": vocab, "bootstrap_iters": bootstrap, "ns": ns, "ngram_threshold": Thresholds::default().ngram, "generator": "benchmark and proxy are independent draws from one Zipf(s=1) distribution; no item is copied, so every flag is a false positive; only the proxy token count varies"},
                 "provenance": {
                     "started_at": format_utc(started),
                     "seeds": [seed],

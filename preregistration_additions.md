@@ -97,3 +97,13 @@ Metric: /overlap/false_positive_rate_clean_paraphrase (n=13, highest concentrati
 Falsifier: n=13 false-positive rate above 0.05 at the highest topic concentration, or n=3 rate below 0.5 there.
 
 Run: cargo run --locked -q --release -- topicfpr --seed 7 --benchmarks 100 --examples 50 --out results/970-topicfpr.json (concentrations 0,0.25,0.5,0.75,0.9; n sweep 3,5,13).
+
+## 2026-11-29T16:57:18Z proxyscale proposal:99e2e513d3c61a876ac62bac7db0bf55b6ded95fc43821cae9436bdc5615ffde
+
+Hypothesis: on seeded Zipf text (vocabulary 5000, 30 tokens per example, 100 benchmarks of 50 examples, no item copied), the pre-registered n-gram rule false-flags at least 90% of clean benchmarks at n=4 when the proxy has 2,000,000 tokens and at most 5% at 20,000 tokens, while n=13 stays at 0.0 at every size, because the expected matched share grows linearly with proxy size.
+
+Metric: /proxy_scale/by_n/4/by_size/2000000/rate. Expected: at least 0.90 (and at most 0.05 at 20,000 tokens; n=13 at 0.0 at every size).
+
+Falsifier: n=4 false-flag rate below 0.90 at 2,000,000 proxy tokens, or above 0.05 at 20,000, or any n=13 false flag at any proxy size.
+
+Run: cargo run --locked -q --release -- proxyscale --seed 7 --benchmarks 100 --examples 50 --out results/972-proxyscale.json (sizes 20000,200000,2000000; n 4,13).
