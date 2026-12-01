@@ -167,3 +167,13 @@ Metric: /copies/detected_share_count_rule_copies1. Expected: at most 0.05.
 Falsifier: detected share of the min-count-2 rule at 1 copy above 0.05, or at 2 copies below 0.95, or any-match detection below 0.95 at any copy count, or clean false-flag share above 0.01.
 
 Run: cargo run --locked -q --release -- copies --seed 7 --benchmarks 100 --examples 50 --out results/1329-copies.json (copies 1,2,5,20).
+
+## 2026-12-01T05:01:40Z split proposal:f2266357d44555e43d10edd2437bbd402fe83a7ef64f5a18edfc713c19e448c6
+
+Hypothesis: with 30-token items, n=8, and halves placed in separate proxy documents joined by an out-of-vocabulary separator, the any-match rule detects at least 0.95 of leaked items at every cut position (10%, 25%, 50%), while a per-item cutoff rule requiring at least 0.8 of the item's n-grams to match detects at most 0.05 of items cut at 50% (matched fraction 16/23 = 0.70) against at least 0.95 of items planted whole; the clean-item false-flag share stays at or below 0.01 for both rules.
+
+Metric: /split/detected_share_cut50_cutoff80. Expected: at most 0.05.
+
+Falsifier: cutoff-rule detected share at the 50% cut above 0.05, or whole-item cutoff-rule detected share below 0.95, or any-match detected share below 0.95 at any cut, or clean false-flag share above 0.01.
+
+Run: cargo run --locked -q --release -- split --seed 7 --benchmarks 100 --examples 50 --out results/1330-split.json

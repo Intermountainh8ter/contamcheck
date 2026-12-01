@@ -344,6 +344,29 @@ enum Cmd {
         #[arg(long)]
         out: std::path::PathBuf,
     },
+    /// Model-free split-document sweep: leaked items cut into two proxy documents, any-match against a per-item cutoff rule.
+    Split {
+        #[arg(long, default_value_t = 7)]
+        seed: u64,
+        #[arg(long, default_value_t = 100)]
+        benchmarks: usize,
+        #[arg(long, default_value_t = 50)]
+        examples: usize,
+        #[arg(long, default_value_t = 30)]
+        tokens: usize,
+        #[arg(long, default_value_t = 20000)]
+        proxy_tokens: usize,
+        #[arg(long, default_value_t = 5000)]
+        vocab: usize,
+        #[arg(long, default_value_t = 8)]
+        n: usize,
+        #[arg(long, default_value_t = 0.8)]
+        cutoff: f64,
+        #[arg(long, value_delimiter = ',', default_values_t = vec![0usize, 10, 25, 50])]
+        cuts: Vec<usize>,
+        #[arg(long)]
+        out: std::path::PathBuf,
+    },
     /// Model-free partial-leak sweep: leaked item fraction against a per-item overlap cutoff.
     Partialcut {
         #[arg(long, default_value_t = 7)]
@@ -1506,6 +1529,47 @@ fn main() -> anyhow::Result<()> {
                     "clean_false_flag_share_max": clean_max
                 },
                 "params": {"seed": seed, "benchmarks": benchmarks, "examples": examples, "tokens": tokens, "proxy_tokens": proxy_tokens, "vocab": vocab, "n": n, "generator": "independent Zipf(s=1) draws rendered as ids; even-indexed items (half) are appended to the proxy verbatim the stated number of times, odd-indexed items stay clean; any-match flags an item when any of its n-grams is in the proxy; the count rule flags it when the largest proxy occurrence count of any of its n-grams is at least min_count; shares are over items across all benchmarks"},
+                "provenance": {
+                    "started_at": format_utc(started),
+                    "seeds": [seed],
+                    "command": cmd.join(" "),
+                    "hardware": "cpu only, no model",
+                    "wall_s": t0.elapsed().as_secs_f64(),
+                    "data_sources": [{"url": "synthetic: seeded Zipf generator in the component, no external data", "license": "MIT (component code)"}]
+                }
+            });
+            std::fs::write(&out, serde_json::to_string_pretty(&v)? + "\n")?;
+            eprintln!("wrote {}", out.display());
+        }
+        Cmd::Split { seed, benchmarks, examples, tokens, proxy_tokens, vocab, n, cutoff, cuts, out } => {
+            let t0 = std::time::Instant::now();
+            let started = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH)?.as_secs();
+            let p = contamcheck::evasion::Params { seed, benchmarks, examples, tokens, proxy_tokens, vocab, boot_iters: 0, leak_share: 0.0, ns: vec![n], classes: vec![] };
+            let res = contamcheck::split::sweep(&p, n, &cuts, cutoff);
+            let cj = |c: &contamcheck::split::Cell| serde_json::json!({"detected_share": c.share, "detected": c.detected, "items": c.items, "wilson_lo": c.wilson_lo, "wilson_hi": c.wilson_hi});
+            let mut by = serde_json::Map::new();
+            let mut clean_max = 0.0f64;
+            let mut any_min = 1.0f64;
+            for (c, r) in &res {
+                clean_max = clean_max.max(r.clean_any.share).max(r.clean_cutoff.share);
+                any_min = any_min.min(r.leaked_any.share);
+                by.insert(c.to_string(), serde_json::json!({"leaked_any_match": cj(&r.leaked_any), "leaked_cutoff_rule": cj(&r.leaked_cutoff), "clean_any_match": cj(&r.clean_any), "clean_cutoff_rule": cj(&r.clean_cutoff)}));
+            }
+            let g = |c: usize, f: fn(&contamcheck::split::Row) -> f64| res.get(&c).map(f);
+            let cmd: Vec<String> = std::env::args().collect();
+            let v = serde_json::json!({
+                "split": {
+                    "n": n,
+                    "cutoff": cutoff,
+                    "by_cut_pct": by,
+                    "detected_share_cut50_cutoff80": g(50, |r| r.leaked_cutoff.share),
+                    "detected_share_whole_cutoff80": g(0, |r| r.leaked_cutoff.share),
+                    "detected_share_cut10_cutoff80": g(10, |r| r.leaked_cutoff.share),
+                    "detected_share_cut25_cutoff80": g(25, |r| r.leaked_cutoff.share),
+                    "detected_share_any_match_min": any_min,
+                    "clean_false_flag_share_max": clean_max
+                },
+                "params": {"seed": seed, "benchmarks": benchmarks, "examples": examples, "tokens": tokens, "proxy_tokens": proxy_tokens, "vocab": vocab, "n": n, "generator": "independent Zipf(s=1) draws rendered as ids; even-indexed items (half) are appended to the proxy cut at the stated percent of their length into two documents separated by an out-of-vocabulary token (0 = whole), odd-indexed items stay clean; any-match flags an item when any of its n-grams is in the proxy; the cutoff rule flags it when the share of its distinct n-grams in the proxy is at least cutoff; shares are over items across all benchmarks"},
                 "provenance": {
                     "started_at": format_utc(started),
                     "seeds": [seed],

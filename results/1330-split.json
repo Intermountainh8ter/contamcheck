@@ -1,0 +1,159 @@
+{
+  "params": {
+    "benchmarks": 100,
+    "examples": 50,
+    "generator": "independent Zipf(s=1) draws rendered as ids; even-indexed items (half) are appended to the proxy cut at the stated percent of their length into two documents separated by an out-of-vocabulary token (0 = whole), odd-indexed items stay clean; any-match flags an item when any of its n-grams is in the proxy; the cutoff rule flags it when the share of its distinct n-grams in the proxy is at least cutoff; shares are over items across all benchmarks",
+    "n": 8,
+    "proxy_tokens": 20000,
+    "seed": 7,
+    "tokens": 30,
+    "vocab": 5000
+  },
+  "provenance": {
+    "command": "target/release/contamcheck split --seed 7 --benchmarks 100 --examples 50 --out results/1330-split.json",
+    "data_sources": [
+      {
+        "license": "MIT (component code)",
+        "url": "synthetic: seeded Zipf generator in the component, no external data"
+      }
+    ],
+    "hardware": "cpu only, no model",
+    "seeds": [
+      7
+    ],
+    "started_at": "2026-12-01T05:01:59Z",
+    "wall_s": 1.553482383
+  },
+  "split": {
+    "by_cut_pct": {
+      "0": {
+        "clean_any_match": {
+          "detected": 0,
+          "detected_share": 0.0,
+          "items": 2500,
+          "wilson_hi": 0.0015342823603537858,
+          "wilson_lo": 0.0
+        },
+        "clean_cutoff_rule": {
+          "detected": 0,
+          "detected_share": 0.0,
+          "items": 2500,
+          "wilson_hi": 0.0015342823603537858,
+          "wilson_lo": 0.0
+        },
+        "leaked_any_match": {
+          "detected": 2500,
+          "detected_share": 1.0,
+          "items": 2500,
+          "wilson_hi": 0.9999999999999998,
+          "wilson_lo": 0.9984657176396461
+        },
+        "leaked_cutoff_rule": {
+          "detected": 2500,
+          "detected_share": 1.0,
+          "items": 2500,
+          "wilson_hi": 0.9999999999999998,
+          "wilson_lo": 0.9984657176396461
+        }
+      },
+      "10": {
+        "clean_any_match": {
+          "detected": 0,
+          "detected_share": 0.0,
+          "items": 2500,
+          "wilson_hi": 0.0015342823603537858,
+          "wilson_lo": 0.0
+        },
+        "clean_cutoff_rule": {
+          "detected": 0,
+          "detected_share": 0.0,
+          "items": 2500,
+          "wilson_hi": 0.0015342823603537858,
+          "wilson_lo": 0.0
+        },
+        "leaked_any_match": {
+          "detected": 2500,
+          "detected_share": 1.0,
+          "items": 2500,
+          "wilson_hi": 0.9999999999999998,
+          "wilson_lo": 0.9984657176396461
+        },
+        "leaked_cutoff_rule": {
+          "detected": 2500,
+          "detected_share": 1.0,
+          "items": 2500,
+          "wilson_hi": 0.9999999999999998,
+          "wilson_lo": 0.9984657176396461
+        }
+      },
+      "25": {
+        "clean_any_match": {
+          "detected": 0,
+          "detected_share": 0.0,
+          "items": 2500,
+          "wilson_hi": 0.0015342823603537858,
+          "wilson_lo": 0.0
+        },
+        "clean_cutoff_rule": {
+          "detected": 0,
+          "detected_share": 0.0,
+          "items": 2500,
+          "wilson_hi": 0.0015342823603537858,
+          "wilson_lo": 0.0
+        },
+        "leaked_any_match": {
+          "detected": 2500,
+          "detected_share": 1.0,
+          "items": 2500,
+          "wilson_hi": 0.9999999999999998,
+          "wilson_lo": 0.9984657176396461
+        },
+        "leaked_cutoff_rule": {
+          "detected": 0,
+          "detected_share": 0.0,
+          "items": 2500,
+          "wilson_hi": 0.0015342823603537858,
+          "wilson_lo": 0.0
+        }
+      },
+      "50": {
+        "clean_any_match": {
+          "detected": 0,
+          "detected_share": 0.0,
+          "items": 2500,
+          "wilson_hi": 0.0015342823603537858,
+          "wilson_lo": 0.0
+        },
+        "clean_cutoff_rule": {
+          "detected": 0,
+          "detected_share": 0.0,
+          "items": 2500,
+          "wilson_hi": 0.0015342823603537858,
+          "wilson_lo": 0.0
+        },
+        "leaked_any_match": {
+          "detected": 2500,
+          "detected_share": 1.0,
+          "items": 2500,
+          "wilson_hi": 0.9999999999999998,
+          "wilson_lo": 0.9984657176396461
+        },
+        "leaked_cutoff_rule": {
+          "detected": 0,
+          "detected_share": 0.0,
+          "items": 2500,
+          "wilson_hi": 0.0015342823603537858,
+          "wilson_lo": 0.0
+        }
+      }
+    },
+    "clean_false_flag_share_max": 0.0,
+    "cutoff": 0.8,
+    "detected_share_any_match_min": 1.0,
+    "detected_share_cut10_cutoff80": 1.0,
+    "detected_share_cut25_cutoff80": 0.0,
+    "detected_share_cut50_cutoff80": 0.0,
+    "detected_share_whole_cutoff80": 1.0,
+    "n": 8
+  }
+}

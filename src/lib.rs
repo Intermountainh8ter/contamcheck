@@ -22,6 +22,7 @@ pub mod partialcut;
 pub mod proxyscale;
 pub mod reorder;
 pub mod shortitems;
+pub mod split;
 pub mod topicfpr;
 pub mod unicode;
 pub mod unionfpr;
