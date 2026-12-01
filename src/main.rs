@@ -321,6 +321,29 @@ enum Cmd {
         #[arg(long)]
         out: std::path::PathBuf,
     },
+    /// Model-free partial-leak sweep: leaked item fraction against a per-item overlap cutoff.
+    Partialcut {
+        #[arg(long, default_value_t = 7)]
+        seed: u64,
+        #[arg(long, default_value_t = 100)]
+        benchmarks: usize,
+        #[arg(long, default_value_t = 50)]
+        examples: usize,
+        #[arg(long, default_value_t = 30)]
+        tokens: usize,
+        #[arg(long, default_value_t = 20000)]
+        proxy_tokens: usize,
+        #[arg(long, default_value_t = 5000)]
+        vocab: usize,
+        #[arg(long, default_value_t = 8)]
+        n: usize,
+        #[arg(long, value_delimiter = ',', default_values_t = vec![0.1f64, 0.25, 0.5, 0.75, 1.0])]
+        fracs: Vec<f64>,
+        #[arg(long, value_delimiter = ',', default_values_t = vec![0.1f64, 0.25, 0.5, 0.75, 1.0])]
+        cutoffs: Vec<f64>,
+        #[arg(long)]
+        out: std::path::PathBuf,
+    },
     /// Model-free unicode-edit sweep of the n-gram rule under four normalisations.
     Unicode {
         #[arg(long, default_value_t = 7)]
@@ -1422,6 +1445,45 @@ fn main() -> anyhow::Result<()> {
                 "null_flag_rate_by_n": null_by_n,
                 "never_flag_responder_recall_by_n": never,
                 "params": {"seed": seed, "benchmarks": benchmarks, "examples": examples, "tokens": tokens, "sentence_len": contamcheck::reorder::SENT_LEN, "proxy_tokens": proxy_tokens, "vocab": vocab, "bootstrap_iters": bootstrap, "leak_share": leak_share, "ns": ns, "ngram_threshold": Thresholds::default().ngram, "generator": "independent Zipf(s=1) draws; items split into fixed sentences of sentence_len tokens; the first round(leak_share*examples) items are appended to the proxy after k seeded sentence swaps (swap0, swap1, swap2) or a full Fisher-Yates shuffle of sentence order"},
+                "provenance": {
+                    "started_at": format_utc(started),
+                    "seeds": [seed],
+                    "command": cmd.join(" "),
+                    "hardware": "cpu only, no model",
+                    "wall_s": t0.elapsed().as_secs_f64(),
+                    "data_sources": [{"url": "synthetic: seeded Zipf generator in the component, no external data", "license": "MIT (component code)"}]
+                }
+            });
+            std::fs::write(&out, serde_json::to_string_pretty(&v)? + "\n")?;
+            eprintln!("wrote {}", out.display());
+        }
+        Cmd::Partialcut { seed, benchmarks, examples, tokens, proxy_tokens, vocab, n, fracs, cutoffs, out } => {
+            let t0 = std::time::Instant::now();
+            let started = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH)?.as_secs();
+            let p = contamcheck::evasion::Params { seed, benchmarks, examples, tokens, proxy_tokens, vocab, boot_iters: 0, leak_share: 0.0, ns: vec![n], classes: vec![] };
+            let res = contamcheck::partialcut::sweep(&p, n, &fracs, &cutoffs);
+            let cl = contamcheck::partialcut::clean(&p, n, &cutoffs);
+            let cj = |c: &contamcheck::partialcut::Cell| serde_json::json!({"detected_share": c.share, "detected": c.detected, "items": c.items, "wilson_lo": c.wilson_lo, "wilson_hi": c.wilson_hi});
+            let mut by = serde_json::Map::new();
+            for (f, per) in &res {
+                let m: serde_json::Map<String, serde_json::Value> = per.iter().map(|(c, cell)| (c.clone(), cj(cell))).collect();
+                by.insert(f.clone(), serde_json::Value::Object(m));
+            }
+            let clean_by: serde_json::Map<String, serde_json::Value> = cl.iter().map(|(c, cell)| (c.clone(), cj(cell))).collect();
+            let get = |f: &str, c: &str| res.get(f).and_then(|m| m.get(c)).map(|c| c.share);
+            let clean_max = cl.values().map(|c| c.share).fold(0.0f64, f64::max);
+            let cmd: Vec<String> = std::env::args().collect();
+            let v = serde_json::json!({
+                "partialcut": {
+                    "n": n,
+                    "by_fraction_cutoff": by,
+                    "detected_share_frac50_cut25": get("0.50", "0.25"),
+                    "detected_share_frac50_cut50": get("0.50", "0.50"),
+                    "detected_share_frac25_cut25": get("0.25", "0.25"),
+                    "clean_false_flag_share_by_cutoff": clean_by,
+                    "clean_false_flag_share_max": clean_max
+                },
+                "params": {"seed": seed, "benchmarks": benchmarks, "examples": examples, "tokens": tokens, "proxy_tokens": proxy_tokens, "vocab": vocab, "n": n, "generator": "independent Zipf(s=1) draws rendered as ids; the first floor(fraction*tokens) tokens of every item are appended to the proxy; an item is detected when overlap > 0 and overlap >= cutoff, overlap being the share of its distinct n-grams present in the proxy; shares are over items across all benchmarks"},
                 "provenance": {
                     "started_at": format_utc(started),
                     "seeds": [seed],

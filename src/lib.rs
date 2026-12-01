@@ -17,6 +17,7 @@ pub mod matchrule;
 pub mod minkfpr;
 pub mod nullcal;
 pub mod paracurve;
+pub mod partialcut;
 pub mod proxyscale;
 pub mod reorder;
 pub mod shortitems;

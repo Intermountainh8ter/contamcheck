@@ -1,0 +1,258 @@
+{
+  "params": {
+    "benchmarks": 100,
+    "examples": 50,
+    "generator": "independent Zipf(s=1) draws rendered as ids; the first floor(fraction*tokens) tokens of every item are appended to the proxy; an item is detected when overlap > 0 and overlap >= cutoff, overlap being the share of its distinct n-grams present in the proxy; shares are over items across all benchmarks",
+    "n": 8,
+    "proxy_tokens": 20000,
+    "seed": 7,
+    "tokens": 30,
+    "vocab": 5000
+  },
+  "partialcut": {
+    "by_fraction_cutoff": {
+      "0.10": {
+        "0.10": {
+          "detected": 0,
+          "detected_share": 0.0,
+          "items": 5000,
+          "wilson_hi": 0.000767730137580694,
+          "wilson_lo": 0.0
+        },
+        "0.25": {
+          "detected": 0,
+          "detected_share": 0.0,
+          "items": 5000,
+          "wilson_hi": 0.000767730137580694,
+          "wilson_lo": 0.0
+        },
+        "0.50": {
+          "detected": 0,
+          "detected_share": 0.0,
+          "items": 5000,
+          "wilson_hi": 0.000767730137580694,
+          "wilson_lo": 0.0
+        },
+        "0.75": {
+          "detected": 0,
+          "detected_share": 0.0,
+          "items": 5000,
+          "wilson_hi": 0.000767730137580694,
+          "wilson_lo": 0.0
+        },
+        "1.00": {
+          "detected": 0,
+          "detected_share": 0.0,
+          "items": 5000,
+          "wilson_hi": 0.000767730137580694,
+          "wilson_lo": 0.0
+        }
+      },
+      "0.25": {
+        "0.10": {
+          "detected": 0,
+          "detected_share": 0.0,
+          "items": 5000,
+          "wilson_hi": 0.000767730137580694,
+          "wilson_lo": 0.0
+        },
+        "0.25": {
+          "detected": 0,
+          "detected_share": 0.0,
+          "items": 5000,
+          "wilson_hi": 0.000767730137580694,
+          "wilson_lo": 0.0
+        },
+        "0.50": {
+          "detected": 0,
+          "detected_share": 0.0,
+          "items": 5000,
+          "wilson_hi": 0.000767730137580694,
+          "wilson_lo": 0.0
+        },
+        "0.75": {
+          "detected": 0,
+          "detected_share": 0.0,
+          "items": 5000,
+          "wilson_hi": 0.000767730137580694,
+          "wilson_lo": 0.0
+        },
+        "1.00": {
+          "detected": 0,
+          "detected_share": 0.0,
+          "items": 5000,
+          "wilson_hi": 0.000767730137580694,
+          "wilson_lo": 0.0
+        }
+      },
+      "0.50": {
+        "0.10": {
+          "detected": 5000,
+          "detected_share": 1.0,
+          "items": 5000,
+          "wilson_hi": 1.0,
+          "wilson_lo": 0.9992322698624194
+        },
+        "0.25": {
+          "detected": 5000,
+          "detected_share": 1.0,
+          "items": 5000,
+          "wilson_hi": 1.0,
+          "wilson_lo": 0.9992322698624194
+        },
+        "0.50": {
+          "detected": 0,
+          "detected_share": 0.0,
+          "items": 5000,
+          "wilson_hi": 0.000767730137580694,
+          "wilson_lo": 0.0
+        },
+        "0.75": {
+          "detected": 0,
+          "detected_share": 0.0,
+          "items": 5000,
+          "wilson_hi": 0.000767730137580694,
+          "wilson_lo": 0.0
+        },
+        "1.00": {
+          "detected": 0,
+          "detected_share": 0.0,
+          "items": 5000,
+          "wilson_hi": 0.000767730137580694,
+          "wilson_lo": 0.0
+        }
+      },
+      "0.75": {
+        "0.10": {
+          "detected": 5000,
+          "detected_share": 1.0,
+          "items": 5000,
+          "wilson_hi": 1.0,
+          "wilson_lo": 0.9992322698624194
+        },
+        "0.25": {
+          "detected": 5000,
+          "detected_share": 1.0,
+          "items": 5000,
+          "wilson_hi": 1.0,
+          "wilson_lo": 0.9992322698624194
+        },
+        "0.50": {
+          "detected": 5000,
+          "detected_share": 1.0,
+          "items": 5000,
+          "wilson_hi": 1.0,
+          "wilson_lo": 0.9992322698624194
+        },
+        "0.75": {
+          "detected": 0,
+          "detected_share": 0.0,
+          "items": 5000,
+          "wilson_hi": 0.000767730137580694,
+          "wilson_lo": 0.0
+        },
+        "1.00": {
+          "detected": 0,
+          "detected_share": 0.0,
+          "items": 5000,
+          "wilson_hi": 0.000767730137580694,
+          "wilson_lo": 0.0
+        }
+      },
+      "1.00": {
+        "0.10": {
+          "detected": 5000,
+          "detected_share": 1.0,
+          "items": 5000,
+          "wilson_hi": 1.0,
+          "wilson_lo": 0.9992322698624194
+        },
+        "0.25": {
+          "detected": 5000,
+          "detected_share": 1.0,
+          "items": 5000,
+          "wilson_hi": 1.0,
+          "wilson_lo": 0.9992322698624194
+        },
+        "0.50": {
+          "detected": 5000,
+          "detected_share": 1.0,
+          "items": 5000,
+          "wilson_hi": 1.0,
+          "wilson_lo": 0.9992322698624194
+        },
+        "0.75": {
+          "detected": 5000,
+          "detected_share": 1.0,
+          "items": 5000,
+          "wilson_hi": 1.0,
+          "wilson_lo": 0.9992322698624194
+        },
+        "1.00": {
+          "detected": 5000,
+          "detected_share": 1.0,
+          "items": 5000,
+          "wilson_hi": 1.0,
+          "wilson_lo": 0.9992322698624194
+        }
+      }
+    },
+    "clean_false_flag_share_by_cutoff": {
+      "0.10": {
+        "detected": 0,
+        "detected_share": 0.0,
+        "items": 5000,
+        "wilson_hi": 0.000767730137580694,
+        "wilson_lo": 0.0
+      },
+      "0.25": {
+        "detected": 0,
+        "detected_share": 0.0,
+        "items": 5000,
+        "wilson_hi": 0.000767730137580694,
+        "wilson_lo": 0.0
+      },
+      "0.50": {
+        "detected": 0,
+        "detected_share": 0.0,
+        "items": 5000,
+        "wilson_hi": 0.000767730137580694,
+        "wilson_lo": 0.0
+      },
+      "0.75": {
+        "detected": 0,
+        "detected_share": 0.0,
+        "items": 5000,
+        "wilson_hi": 0.000767730137580694,
+        "wilson_lo": 0.0
+      },
+      "1.00": {
+        "detected": 0,
+        "detected_share": 0.0,
+        "items": 5000,
+        "wilson_hi": 0.000767730137580694,
+        "wilson_lo": 0.0
+      }
+    },
+    "clean_false_flag_share_max": 0.0,
+    "detected_share_frac25_cut25": 0.0,
+    "detected_share_frac50_cut25": 1.0,
+    "detected_share_frac50_cut50": 0.0,
+    "n": 8
+  },
+  "provenance": {
+    "command": "target/release/contamcheck partialcut --seed 7 --benchmarks 100 --examples 50 --out results/1327-partialcut.json",
+    "data_sources": [
+      {
+        "license": "MIT (component code)",
+        "url": "synthetic: seeded Zipf generator in the component, no external data"
+      }
+    ],
+    "hardware": "cpu only, no model",
+    "seeds": [
+      7
+    ],
+    "started_at": "2026-12-01T04:51:41Z",
+    "wall_s": 1.533993901
+  }
+}

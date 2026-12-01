@@ -147,3 +147,13 @@ Metric: /unicode/detected_share_n8_zero_width. Expected: at most 0.05 (raw match
 Falsifier: raw-match recall at n=8 on zero-width-edited leaked items above 0.05, or recall under the format-character strip below 0.95, or a null flag rate above 0.0 under any normalisation.
 
 Run: cargo run --locked -q --release -- unicode --seed 7 --benchmarks 100 --examples 50 --leak-share 0.5 --out results/1326-unicode.json
+
+## 2026-12-01T04:50:55Z partialcut proposal:7c8830c62ccda2c9ea719cd5d08c2c766e23862397298b069bcfdda2e9b50a63
+
+Hypothesis: with items of 30 whitespace tokens at n=8, a contiguous leaked fraction of 0.5 of each item gives an overlap ratio of about 0.35 of its 23 distinct n-grams, so the item-level detected share is at least 0.95 at per-item cutoff 0.25 and at most 0.05 at cutoff 0.50; a leaked fraction of 0.25 (7 tokens, shorter than n) is detected at share 0.0 at every cutoff; the clean-item false-flag share is 0.0 at n=8. New relative to matchrule (1039): that run used fixed spans with a benchmark-level rule; this one sweeps leaked fraction against a per-item cutoff.
+
+Metric: /partialcut/detected_share_frac50_cut25. Expected: at least 0.95 (cutoff 0.50: at most 0.05).
+
+Falsifier: detected share at fraction 0.5 and cutoff 0.25 below 0.95, or above 0.05 at cutoff 0.50, or above 0.0 at fraction 0.25, or a clean-item false-flag share above 0.0 at n=8.
+
+Run: cargo run --locked -q --release -- partialcut --seed 7 --benchmarks 100 --examples 50 --out results/1327-partialcut.json
