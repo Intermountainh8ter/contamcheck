@@ -21,6 +21,7 @@ pub mod proxyscale;
 pub mod reorder;
 pub mod shortitems;
 pub mod topicfpr;
+pub mod unicode;
 pub mod unionfpr;
 
 use rand::SeedableRng;

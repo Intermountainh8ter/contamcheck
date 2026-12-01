@@ -137,3 +137,13 @@ Metric: /shortitems/false_flag_share_n8_len10. Expected: at most 0.05 (n=4 at le
 Falsifier: false-flag share above 0.05 at n=8 with item length 10, or below 0.50 at n=4 with item length 10.
 
 Run: cargo run --locked -q --release -- shortitems --seed 7 --benchmarks 100 --examples 50 --vocab 50 --proxy-tokens 20000 --out results/1325-shortitems.json (item lengths 5,10,20,30; n 4,8,13).
+
+## 2026-12-01T04:46:23Z unicode proposal:f363faae0b885e39b86312551230420d96ffc18626a7b501dec121afe7c35d9b
+
+Hypothesis: at n=8 with a zero-width space inserted after every word of each leaked item, recall of the pre-registered n-gram rule is at most 0.05 with no normalisation and with an NFKC-style fold alone, and at least 0.95 once format characters are stripped; fullwidth-letter edits are recovered (recall at least 0.95) by the NFKC-style fold but not by the strip alone (at most 0.05); the null flag rate stays 0.0 under every normalisation.
+
+Metric: /unicode/detected_share_n8_zero_width. Expected: at most 0.05 (raw match, no normalisation).
+
+Falsifier: raw-match recall at n=8 on zero-width-edited leaked items above 0.05, or recall under the format-character strip below 0.95, or a null flag rate above 0.0 under any normalisation.
+
+Run: cargo run --locked -q --release -- unicode --seed 7 --benchmarks 100 --examples 50 --leak-share 0.5 --out results/1326-unicode.json

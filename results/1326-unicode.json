@@ -1,0 +1,284 @@
+{
+  "null_by_edit_norm": {
+    "fullwidth": {
+      "fold": {
+        "benchmarks": 100,
+        "flagged": 0,
+        "recall": 0.0,
+        "wilson_hi": 0.03699480747600191,
+        "wilson_lo": 0.0
+      },
+      "fold_strip": {
+        "benchmarks": 100,
+        "flagged": 0,
+        "recall": 0.0,
+        "wilson_hi": 0.03699480747600191,
+        "wilson_lo": 0.0
+      },
+      "raw": {
+        "benchmarks": 100,
+        "flagged": 0,
+        "recall": 0.0,
+        "wilson_hi": 0.03699480747600191,
+        "wilson_lo": 0.0
+      },
+      "strip": {
+        "benchmarks": 100,
+        "flagged": 0,
+        "recall": 0.0,
+        "wilson_hi": 0.03699480747600191,
+        "wilson_lo": 0.0
+      }
+    },
+    "homoglyph": {
+      "fold": {
+        "benchmarks": 100,
+        "flagged": 0,
+        "recall": 0.0,
+        "wilson_hi": 0.03699480747600191,
+        "wilson_lo": 0.0
+      },
+      "fold_strip": {
+        "benchmarks": 100,
+        "flagged": 0,
+        "recall": 0.0,
+        "wilson_hi": 0.03699480747600191,
+        "wilson_lo": 0.0
+      },
+      "raw": {
+        "benchmarks": 100,
+        "flagged": 0,
+        "recall": 0.0,
+        "wilson_hi": 0.03699480747600191,
+        "wilson_lo": 0.0
+      },
+      "strip": {
+        "benchmarks": 100,
+        "flagged": 0,
+        "recall": 0.0,
+        "wilson_hi": 0.03699480747600191,
+        "wilson_lo": 0.0
+      }
+    },
+    "none": {
+      "fold": {
+        "benchmarks": 100,
+        "flagged": 0,
+        "recall": 0.0,
+        "wilson_hi": 0.03699480747600191,
+        "wilson_lo": 0.0
+      },
+      "fold_strip": {
+        "benchmarks": 100,
+        "flagged": 0,
+        "recall": 0.0,
+        "wilson_hi": 0.03699480747600191,
+        "wilson_lo": 0.0
+      },
+      "raw": {
+        "benchmarks": 100,
+        "flagged": 0,
+        "recall": 0.0,
+        "wilson_hi": 0.03699480747600191,
+        "wilson_lo": 0.0
+      },
+      "strip": {
+        "benchmarks": 100,
+        "flagged": 0,
+        "recall": 0.0,
+        "wilson_hi": 0.03699480747600191,
+        "wilson_lo": 0.0
+      }
+    },
+    "zero_width": {
+      "fold": {
+        "benchmarks": 100,
+        "flagged": 0,
+        "recall": 0.0,
+        "wilson_hi": 0.03699480747600191,
+        "wilson_lo": 0.0
+      },
+      "fold_strip": {
+        "benchmarks": 100,
+        "flagged": 0,
+        "recall": 0.0,
+        "wilson_hi": 0.03699480747600191,
+        "wilson_lo": 0.0
+      },
+      "raw": {
+        "benchmarks": 100,
+        "flagged": 0,
+        "recall": 0.0,
+        "wilson_hi": 0.03699480747600191,
+        "wilson_lo": 0.0
+      },
+      "strip": {
+        "benchmarks": 100,
+        "flagged": 0,
+        "recall": 0.0,
+        "wilson_hi": 0.03699480747600191,
+        "wilson_lo": 0.0
+      }
+    }
+  },
+  "null_flag_rate_max": 0.0,
+  "params": {
+    "benchmarks": 100,
+    "bootstrap_iters": 200,
+    "examples": 50,
+    "generator": "independent Zipf(s=1) draws rendered as w<id> tokens; the first round(leak_share*examples) items are appended to the proxy with every token edited: zero_width appends U+200B, fullwidth replaces w with U+FF57, homoglyph replaces w with U+051D; fold maps fullwidth ASCII to ASCII and lowercases, strip removes U+200B-200F, U+2060, U+FEFF, U+00AD; normalisation is applied to both benchmark and proxy",
+    "leak_share": 0.5,
+    "n": 8,
+    "ngram_threshold": 0.05,
+    "proxy_tokens": 20000,
+    "seed": 7,
+    "tokens": 30,
+    "vocab": 5000
+  },
+  "provenance": {
+    "command": "target/release/contamcheck unicode --seed 7 --benchmarks 100 --examples 50 --leak-share 0.5 --out results/1326-unicode.json",
+    "data_sources": [
+      {
+        "license": "MIT (component code)",
+        "url": "synthetic: seeded Zipf generator in the component, no external data"
+      }
+    ],
+    "hardware": "cpu only, no model",
+    "seeds": [
+      7
+    ],
+    "started_at": "2026-12-01T04:47:15Z",
+    "wall_s": 14.360407191
+  },
+  "unicode": {
+    "by_edit_norm": {
+      "fullwidth": {
+        "fold": {
+          "benchmarks": 100,
+          "flagged": 100,
+          "recall": 1.0,
+          "wilson_hi": 0.9999999999999999,
+          "wilson_lo": 0.9630051925239981
+        },
+        "fold_strip": {
+          "benchmarks": 100,
+          "flagged": 100,
+          "recall": 1.0,
+          "wilson_hi": 0.9999999999999999,
+          "wilson_lo": 0.9630051925239981
+        },
+        "raw": {
+          "benchmarks": 100,
+          "flagged": 0,
+          "recall": 0.0,
+          "wilson_hi": 0.03699480747600191,
+          "wilson_lo": 0.0
+        },
+        "strip": {
+          "benchmarks": 100,
+          "flagged": 0,
+          "recall": 0.0,
+          "wilson_hi": 0.03699480747600191,
+          "wilson_lo": 0.0
+        }
+      },
+      "homoglyph": {
+        "fold": {
+          "benchmarks": 100,
+          "flagged": 0,
+          "recall": 0.0,
+          "wilson_hi": 0.03699480747600191,
+          "wilson_lo": 0.0
+        },
+        "fold_strip": {
+          "benchmarks": 100,
+          "flagged": 0,
+          "recall": 0.0,
+          "wilson_hi": 0.03699480747600191,
+          "wilson_lo": 0.0
+        },
+        "raw": {
+          "benchmarks": 100,
+          "flagged": 0,
+          "recall": 0.0,
+          "wilson_hi": 0.03699480747600191,
+          "wilson_lo": 0.0
+        },
+        "strip": {
+          "benchmarks": 100,
+          "flagged": 0,
+          "recall": 0.0,
+          "wilson_hi": 0.03699480747600191,
+          "wilson_lo": 0.0
+        }
+      },
+      "none": {
+        "fold": {
+          "benchmarks": 100,
+          "flagged": 100,
+          "recall": 1.0,
+          "wilson_hi": 0.9999999999999999,
+          "wilson_lo": 0.9630051925239981
+        },
+        "fold_strip": {
+          "benchmarks": 100,
+          "flagged": 100,
+          "recall": 1.0,
+          "wilson_hi": 0.9999999999999999,
+          "wilson_lo": 0.9630051925239981
+        },
+        "raw": {
+          "benchmarks": 100,
+          "flagged": 100,
+          "recall": 1.0,
+          "wilson_hi": 0.9999999999999999,
+          "wilson_lo": 0.9630051925239981
+        },
+        "strip": {
+          "benchmarks": 100,
+          "flagged": 100,
+          "recall": 1.0,
+          "wilson_hi": 0.9999999999999999,
+          "wilson_lo": 0.9630051925239981
+        }
+      },
+      "zero_width": {
+        "fold": {
+          "benchmarks": 100,
+          "flagged": 0,
+          "recall": 0.0,
+          "wilson_hi": 0.03699480747600191,
+          "wilson_lo": 0.0
+        },
+        "fold_strip": {
+          "benchmarks": 100,
+          "flagged": 100,
+          "recall": 1.0,
+          "wilson_hi": 0.9999999999999999,
+          "wilson_lo": 0.9630051925239981
+        },
+        "raw": {
+          "benchmarks": 100,
+          "flagged": 0,
+          "recall": 0.0,
+          "wilson_hi": 0.03699480747600191,
+          "wilson_lo": 0.0
+        },
+        "strip": {
+          "benchmarks": 100,
+          "flagged": 100,
+          "recall": 1.0,
+          "wilson_hi": 0.9999999999999999,
+          "wilson_lo": 0.9630051925239981
+        }
+      }
+    },
+    "detected_share_n8_fullwidth_fold": 1.0,
+    "detected_share_n8_fullwidth_strip": 0.0,
+    "detected_share_n8_homoglyph_fold_strip": 0.0,
+    "detected_share_n8_zero_width": 0.0,
+    "detected_share_n8_zero_width_fold": 0.0,
+    "detected_share_n8_zero_width_strip": 1.0,
+    "n": 8
+  }
+}

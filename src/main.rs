@@ -321,6 +321,29 @@ enum Cmd {
         #[arg(long)]
         out: std::path::PathBuf,
     },
+    /// Model-free unicode-edit sweep of the n-gram rule under four normalisations.
+    Unicode {
+        #[arg(long, default_value_t = 7)]
+        seed: u64,
+        #[arg(long, default_value_t = 100)]
+        benchmarks: usize,
+        #[arg(long, default_value_t = 50)]
+        examples: usize,
+        #[arg(long, default_value_t = 30)]
+        tokens: usize,
+        #[arg(long, default_value_t = 20000)]
+        proxy_tokens: usize,
+        #[arg(long, default_value_t = 5000)]
+        vocab: usize,
+        #[arg(long, default_value_t = 200)]
+        bootstrap: usize,
+        #[arg(long, default_value_t = 0.5)]
+        leak_share: f64,
+        #[arg(long, default_value_t = 8)]
+        n: usize,
+        #[arg(long)]
+        out: std::path::PathBuf,
+    },
     /// Clean-set false-flag share of the n-gram rule on short items from a
     /// small vocabulary, by item length and n.
     Shortitems {
@@ -1399,6 +1422,49 @@ fn main() -> anyhow::Result<()> {
                 "null_flag_rate_by_n": null_by_n,
                 "never_flag_responder_recall_by_n": never,
                 "params": {"seed": seed, "benchmarks": benchmarks, "examples": examples, "tokens": tokens, "sentence_len": contamcheck::reorder::SENT_LEN, "proxy_tokens": proxy_tokens, "vocab": vocab, "bootstrap_iters": bootstrap, "leak_share": leak_share, "ns": ns, "ngram_threshold": Thresholds::default().ngram, "generator": "independent Zipf(s=1) draws; items split into fixed sentences of sentence_len tokens; the first round(leak_share*examples) items are appended to the proxy after k seeded sentence swaps (swap0, swap1, swap2) or a full Fisher-Yates shuffle of sentence order"},
+                "provenance": {
+                    "started_at": format_utc(started),
+                    "seeds": [seed],
+                    "command": cmd.join(" "),
+                    "hardware": "cpu only, no model",
+                    "wall_s": t0.elapsed().as_secs_f64(),
+                    "data_sources": [{"url": "synthetic: seeded Zipf generator in the component, no external data", "license": "MIT (component code)"}]
+                }
+            });
+            std::fs::write(&out, serde_json::to_string_pretty(&v)? + "\n")?;
+            eprintln!("wrote {}", out.display());
+        }
+        Cmd::Unicode { seed, benchmarks, examples, tokens, proxy_tokens, vocab, bootstrap, leak_share, n, out } => {
+            let t0 = std::time::Instant::now();
+            let started = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH)?.as_secs();
+            let p = contamcheck::evasion::Params { seed, benchmarks, examples, tokens, proxy_tokens, vocab, boot_iters: bootstrap, leak_share, ns: vec![n], classes: vec![] };
+            let cells = |r: &std::collections::BTreeMap<String, std::collections::BTreeMap<String, contamcheck::unicode::Cell>>| {
+                let mut m = serde_json::Map::new();
+                for (e, per) in r {
+                    let q: serde_json::Map<String, serde_json::Value> = per.iter().map(|(k, c)| (k.clone(), serde_json::json!({"recall": c.recall, "flagged": c.flagged, "benchmarks": c.benchmarks, "wilson_lo": c.wilson_lo, "wilson_hi": c.wilson_hi}))).collect();
+                    m.insert(e.clone(), serde_json::Value::Object(q));
+                }
+                m
+            };
+            let res = contamcheck::unicode::sweep(&p, n, true);
+            let nullr = contamcheck::unicode::sweep(&p, n, false);
+            let rc = |e: &str, m: &str| res.get(e).and_then(|x| x.get(m)).map(|c| c.recall);
+            let max_null = nullr.values().flat_map(|m| m.values()).map(|c| c.recall).fold(0.0f64, f64::max);
+            let cmd: Vec<String> = std::env::args().collect();
+            let v = serde_json::json!({
+                "unicode": {
+                    "n": n,
+                    "by_edit_norm": cells(&res),
+                    "detected_share_n8_zero_width": rc("zero_width", "raw"),
+                    "detected_share_n8_zero_width_fold": rc("zero_width", "fold"),
+                    "detected_share_n8_zero_width_strip": rc("zero_width", "strip"),
+                    "detected_share_n8_fullwidth_fold": rc("fullwidth", "fold"),
+                    "detected_share_n8_fullwidth_strip": rc("fullwidth", "strip"),
+                    "detected_share_n8_homoglyph_fold_strip": rc("homoglyph", "fold_strip")
+                },
+                "null_by_edit_norm": cells(&nullr),
+                "null_flag_rate_max": max_null,
+                "params": {"seed": seed, "benchmarks": benchmarks, "examples": examples, "tokens": tokens, "proxy_tokens": proxy_tokens, "vocab": vocab, "bootstrap_iters": bootstrap, "leak_share": leak_share, "n": n, "ngram_threshold": Thresholds::default().ngram, "generator": "independent Zipf(s=1) draws rendered as w<id> tokens; the first round(leak_share*examples) items are appended to the proxy with every token edited: zero_width appends U+200B, fullwidth replaces w with U+FF57, homoglyph replaces w with U+051D; fold maps fullwidth ASCII to ASCII and lowercases, strip removes U+200B-200F, U+2060, U+FEFF, U+00AD; normalisation is applied to both benchmark and proxy"},
                 "provenance": {
                     "started_at": format_utc(started),
                     "seeds": [seed],
