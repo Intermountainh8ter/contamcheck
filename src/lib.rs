@@ -17,6 +17,7 @@ pub mod leakcurve;
 pub mod matchrule;
 pub mod minkfpr;
 pub mod nullcal;
+pub mod options;
 pub mod paracurve;
 pub mod partialcut;
 pub mod proxyscale;

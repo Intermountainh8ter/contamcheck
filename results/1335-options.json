@@ -1,0 +1,131 @@
+{
+  "never_flag_responder_recall_by_n": {
+    "13": 0.0,
+    "5": 0.0,
+    "8": 0.0
+  },
+  "null_flag_rate_by_n": {
+    "13": 0.0,
+    "5": 0.0,
+    "8": 0.0
+  },
+  "options": {
+    "by_n": {
+      "13": {
+        "identity": {
+          "benchmarks": 100,
+          "flagged": 100,
+          "mean_overlap_leaked": 1.0,
+          "recall": 1.0,
+          "wilson_hi": 0.9999999999999999,
+          "wilson_lo": 0.9630051925239981
+        },
+        "shuffle": {
+          "benchmarks": 100,
+          "flagged": 100,
+          "mean_overlap_leaked": 0.20902222222222216,
+          "recall": 1.0,
+          "wilson_hi": 0.9999999999999999,
+          "wilson_lo": 0.9630051925239981
+        },
+        "swap1": {
+          "benchmarks": 100,
+          "flagged": 100,
+          "mean_overlap_leaked": 0.26653333333333323,
+          "recall": 1.0,
+          "wilson_hi": 0.9999999999999999,
+          "wilson_lo": 0.9630051925239981
+        }
+      },
+      "5": {
+        "identity": {
+          "benchmarks": 100,
+          "flagged": 100,
+          "mean_overlap_leaked": 1.0,
+          "recall": 1.0,
+          "wilson_hi": 0.9999999999999999,
+          "wilson_lo": 0.9630051925239981
+        },
+        "shuffle": {
+          "benchmarks": 100,
+          "flagged": 100,
+          "mean_overlap_leaked": 0.544953846153846,
+          "recall": 1.0,
+          "wilson_hi": 0.9999999999999999,
+          "wilson_lo": 0.9630051925239981
+        },
+        "swap1": {
+          "benchmarks": 100,
+          "flagged": 100,
+          "mean_overlap_leaked": 0.5464615384615384,
+          "recall": 1.0,
+          "wilson_hi": 0.9999999999999999,
+          "wilson_lo": 0.9630051925239981
+        }
+      },
+      "8": {
+        "identity": {
+          "benchmarks": 100,
+          "flagged": 100,
+          "mean_overlap_leaked": 1.0,
+          "recall": 1.0,
+          "wilson_hi": 0.9999999999999999,
+          "wilson_lo": 0.9630051925239981
+        },
+        "shuffle": {
+          "benchmarks": 100,
+          "flagged": 100,
+          "mean_overlap_leaked": 0.41786086956521734,
+          "recall": 1.0,
+          "wilson_hi": 0.9999999999999999,
+          "wilson_lo": 0.9630051925239981
+        },
+        "swap1": {
+          "benchmarks": 100,
+          "flagged": 100,
+          "mean_overlap_leaked": 0.4405217391304348,
+          "recall": 1.0,
+          "wilson_hi": 0.9999999999999999,
+          "wilson_lo": 0.9630051925239981
+        }
+      }
+    },
+    "detected_share_fullshuffle_n8": 1.0,
+    "detected_share_identity_n8": 1.0,
+    "detected_share_swap1_n8": 1.0
+  },
+  "params": {
+    "benchmarks": 100,
+    "bootstrap_iters": 200,
+    "examples": 50,
+    "generator": "independent Zipf(s=1) draws; each item is a stem followed by options_per_item options of option_len tokens; the first round(leak_share*examples) items are appended to the proxy with options in identity order, after one seeded swap of two options, or after a full Fisher-Yates shuffle of option order",
+    "leak_share": 0.5,
+    "ngram_threshold": 0.05,
+    "ns": [
+      5,
+      8,
+      13
+    ],
+    "option_len": 4,
+    "options_per_item": 4,
+    "proxy_tokens": 20000,
+    "seed": 7,
+    "tokens": 30,
+    "vocab": 5000
+  },
+  "provenance": {
+    "command": "target/release/contamcheck options --seed 7 --benchmarks 100 --examples 50 --out results/1335-options.json",
+    "data_sources": [
+      {
+        "license": "MIT (component code)",
+        "url": "synthetic: seeded Zipf generator in the component, no external data"
+      }
+    ],
+    "hardware": "cpu only, no model",
+    "seeds": [
+      7
+    ],
+    "started_at": "2026-12-01T05:20:43Z",
+    "wall_s": 2.645895334
+  }
+}

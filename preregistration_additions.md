@@ -177,3 +177,13 @@ Metric: /split/detected_share_cut50_cutoff80. Expected: at most 0.05.
 Falsifier: cutoff-rule detected share at the 50% cut above 0.05, or whole-item cutoff-rule detected share below 0.95, or any-match detected share below 0.95 at any cut, or clean false-flag share above 0.01.
 
 Run: cargo run --locked -q --release -- split --seed 7 --benchmarks 100 --examples 50 --out results/1330-split.json
+
+## 2026-12-01T05:20:20Z options proposal:3932c49d933a701e987a44accd5d90b4e6e282096aae20198a31bd84c898c945
+
+Hypothesis: on a seeded synthetic multiple-choice benchmark (stem of 14 tokens plus 4 options of 4 tokens, 50% of items leaked), the whitespace n-gram rule at n=8 flags at least 0.95 of benchmarks with identity option order and one swap, and a full option shuffle lowers the flagged share to at most 0.60, while the null flag share stays 0.0.
+
+Metric: /options/detected_share_fullshuffle_n8. Expected: decreases relative to identity order, to at most 0.60 (range 0.0 to 0.6).
+
+Falsifier: the full-shuffle detected share at n=8 is above 0.60 (stem n-grams alone carry the detection), or the null flag share at n=8 is above 0.0.
+
+Run: cargo run --locked -q --release -- options --seed 7 --benchmarks 100 --examples 50 --out results/1335-options.json
