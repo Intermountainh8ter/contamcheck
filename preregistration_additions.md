@@ -117,3 +117,13 @@ Metric: /matchrule/false_positive_rate_longest_match_n8. Expected: at most 0.02.
 Falsifier: clean false-positive rate above 0.02 at n=8, or recall below 0.95 at span 13, or n=3 clean rate below 0.30 for longest match, or overlap-fraction recall above 0.20 at n=8 span 8.
 
 Run: cargo run --locked -q --release -- matchrule --seed 7 --benchmarks 100 --examples 50 --out results/1039-matchrule.json (n 3,5,8,13; spans 8,13,20 of 30 tokens).
+
+## 2026-12-01T04:18:28Z reorder proposal:a558e0c476f3f496e88f8c4448a2b70c3922f18c5a3ed59231c30f1564b533a8
+
+Hypothesis: with items of 6 sentences of 5 whitespace tokens (30 tokens) and 50% of items leaked into the proxy, the pre-registered n-gram rule at n=8 flags 1.0 of 100 benchmarks with 0 sentence swaps but at most 0.20 with a full sentence shuffle, because every n=8 window spans a sentence boundary and a shuffle breaks most boundaries; the null flag rate stays 0.0.
+
+Metric: /reorder/detected_share_n8_full_shuffle. Expected: at most 0.20 (identity 1.0).
+
+Falsifier: detected share above 0.20 at n=8 under full shuffle, or a null flag rate above 0.0 at n=8.
+
+Run: cargo run --locked -q --release -- reorder --seed 7 --benchmarks 100 --examples 50 --leak-share 0.5 --out results/1323-reorder.json (classes 0, 1, 2 swaps and full shuffle; n 5,8,13).

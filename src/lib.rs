@@ -18,6 +18,7 @@ pub mod minkfpr;
 pub mod nullcal;
 pub mod paracurve;
 pub mod proxyscale;
+pub mod reorder;
 pub mod topicfpr;
 pub mod unionfpr;
 

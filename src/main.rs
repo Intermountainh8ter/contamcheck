@@ -297,6 +297,30 @@ enum Cmd {
         #[arg(long)]
         out: std::path::PathBuf,
     },
+    /// Model-free sentence-reorder sweep of the n-gram rule: a share of each
+    /// seeded Zipf benchmark is leaked with 0, 1, 2 sentence swaps or a full shuffle.
+    Reorder {
+        #[arg(long, default_value_t = 7)]
+        seed: u64,
+        #[arg(long, default_value_t = 100)]
+        benchmarks: usize,
+        #[arg(long, default_value_t = 50)]
+        examples: usize,
+        #[arg(long, default_value_t = 30)]
+        tokens: usize,
+        #[arg(long, default_value_t = 20000)]
+        proxy_tokens: usize,
+        #[arg(long, default_value_t = 5000)]
+        vocab: usize,
+        #[arg(long, default_value_t = 200)]
+        bootstrap: usize,
+        #[arg(long, default_value_t = 0.5)]
+        leak_share: f64,
+        #[arg(long, value_delimiter = ',', default_values_t = vec![5usize, 8, 13])]
+        ns: Vec<usize>,
+        #[arg(long)]
+        out: std::path::PathBuf,
+    },
     /// Clean-set false-flag rate of the n-gram rule with a shared boilerplate
     /// prefix in every item and once in the proxy; no item is copied.
     Boilerplate {
@@ -1316,6 +1340,43 @@ fn main() -> anyhow::Result<()> {
                 "null_flag_rate_by_n": null_by_n,
                 "never_flag_responder_recall_by_n": never,
                 "params": {"seed": seed, "benchmarks": benchmarks, "examples": examples, "tokens": tokens, "proxy_tokens": proxy_tokens, "vocab": vocab, "bootstrap_iters": bootstrap, "leak_share": leak_share, "rewrite_rate": rewrite_rate, "shares": shares, "ns": ns, "ngram_threshold": Thresholds::default().ngram, "generator": "independent Zipf(s=1) draws; the first round(leak_share*examples) items are appended to the proxy; the first round(share*leaked) of them with each token rewritten by a fresh Zipf draw at the rewrite rate, the rest verbatim"},
+                "provenance": {
+                    "started_at": format_utc(started),
+                    "seeds": [seed],
+                    "command": cmd.join(" "),
+                    "hardware": "cpu only, no model",
+                    "wall_s": t0.elapsed().as_secs_f64(),
+                    "data_sources": [{"url": "synthetic: seeded Zipf generator in the component, no external data", "license": "MIT (component code)"}]
+                }
+            });
+            std::fs::write(&out, serde_json::to_string_pretty(&v)? + "\n")?;
+            eprintln!("wrote {}", out.display());
+        }
+        Cmd::Reorder { seed, benchmarks, examples, tokens, proxy_tokens, vocab, bootstrap, leak_share, ns, out } => {
+            let t0 = std::time::Instant::now();
+            let started = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH)?.as_secs();
+            let p = contamcheck::evasion::Params { seed, benchmarks, examples, tokens, proxy_tokens, vocab, boot_iters: bootstrap, leak_share, ns: ns.clone(), classes: vec![] };
+            let res = contamcheck::reorder::sweep(&p);
+            let base = contamcheck::evasion::Params { leak_share: 0.0, classes: vec![], ns: ns.clone(), ..p };
+            let nullres = contamcheck::evasion::run(&base);
+            let mut by_n = serde_json::Map::new();
+            for (n, per) in &res {
+                let m: serde_json::Map<String, serde_json::Value> = per.iter().map(|(k, c)| (k.clone(), serde_json::json!({"recall": c.recall, "flagged": c.flagged, "benchmarks": c.benchmarks, "wilson_lo": c.wilson_lo, "wilson_hi": c.wilson_hi, "mean_overlap_leaked": c.mean_overlap_leaked}))).collect();
+                by_n.insert(n.to_string(), serde_json::Value::Object(m));
+            }
+            let null_by_n: serde_json::Map<String, serde_json::Value> = nullres["null"].iter().map(|(n, c)| (n.to_string(), serde_json::json!(c.recall))).collect();
+            let never: serde_json::Map<String, serde_json::Value> = ns.iter().map(|n| (n.to_string(), serde_json::json!(0.0))).collect();
+            let share = |n: usize, k: &str| res.get(&n).and_then(|m| m.get(k)).map(|c| c.recall);
+            let cmd: Vec<String> = std::env::args().collect();
+            let v = serde_json::json!({
+                "reorder": {
+                    "by_n": by_n,
+                    "detected_share_n8_identity": share(8, "swap0"),
+                    "detected_share_n8_full_shuffle": share(8, "shuffle")
+                },
+                "null_flag_rate_by_n": null_by_n,
+                "never_flag_responder_recall_by_n": never,
+                "params": {"seed": seed, "benchmarks": benchmarks, "examples": examples, "tokens": tokens, "sentence_len": contamcheck::reorder::SENT_LEN, "proxy_tokens": proxy_tokens, "vocab": vocab, "bootstrap_iters": bootstrap, "leak_share": leak_share, "ns": ns, "ngram_threshold": Thresholds::default().ngram, "generator": "independent Zipf(s=1) draws; items split into fixed sentences of sentence_len tokens; the first round(leak_share*examples) items are appended to the proxy after k seeded sentence swaps (swap0, swap1, swap2) or a full Fisher-Yates shuffle of sentence order"},
                 "provenance": {
                     "started_at": format_utc(started),
                     "seeds": [seed],

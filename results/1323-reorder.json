@@ -1,0 +1,153 @@
+{
+  "never_flag_responder_recall_by_n": {
+    "13": 0.0,
+    "5": 0.0,
+    "8": 0.0
+  },
+  "null_flag_rate_by_n": {
+    "13": 0.0,
+    "5": 0.0,
+    "8": 0.0
+  },
+  "params": {
+    "benchmarks": 100,
+    "bootstrap_iters": 200,
+    "examples": 50,
+    "generator": "independent Zipf(s=1) draws; items split into fixed sentences of sentence_len tokens; the first round(leak_share*examples) items are appended to the proxy after k seeded sentence swaps (swap0, swap1, swap2) or a full Fisher-Yates shuffle of sentence order",
+    "leak_share": 0.5,
+    "ngram_threshold": 0.05,
+    "ns": [
+      5,
+      8,
+      13
+    ],
+    "proxy_tokens": 20000,
+    "seed": 7,
+    "sentence_len": 5,
+    "tokens": 30,
+    "vocab": 5000
+  },
+  "provenance": {
+    "command": "target/release/contamcheck reorder --seed 7 --benchmarks 100 --examples 50 --leak-share 0.5 --out results/1323-reorder.json",
+    "data_sources": [
+      {
+        "license": "MIT (component code)",
+        "url": "synthetic: seeded Zipf generator in the component, no external data"
+      }
+    ],
+    "hardware": "cpu only, no model",
+    "seeds": [
+      7
+    ],
+    "started_at": "2026-12-01T04:19:20Z",
+    "wall_s": 3.290500022
+  },
+  "reorder": {
+    "by_n": {
+      "13": {
+        "shuffle": {
+          "benchmarks": 100,
+          "flagged": 0,
+          "mean_overlap_leaked": 0.02362222222222223,
+          "recall": 0.0,
+          "wilson_hi": 0.03699480747600191,
+          "wilson_lo": 0.0
+        },
+        "swap0": {
+          "benchmarks": 100,
+          "flagged": 100,
+          "mean_overlap_leaked": 1.0,
+          "recall": 1.0,
+          "wilson_hi": 0.9999999999999999,
+          "wilson_lo": 0.9630051925239981
+        },
+        "swap1": {
+          "benchmarks": 100,
+          "flagged": 94,
+          "mean_overlap_leaked": 0.15017777777777772,
+          "recall": 0.94,
+          "wilson_hi": 0.9722142547333433,
+          "wilson_lo": 0.8752303146877748
+        },
+        "swap2": {
+          "benchmarks": 100,
+          "flagged": 26,
+          "mean_overlap_leaked": 0.08531111111111113,
+          "recall": 0.26,
+          "wilson_hi": 0.35371172631861636,
+          "wilson_lo": 0.18404578126986462
+        }
+      },
+      "5": {
+        "shuffle": {
+          "benchmarks": 100,
+          "flagged": 100,
+          "mean_overlap_leaked": 0.3630461538461539,
+          "recall": 1.0,
+          "wilson_hi": 0.9999999999999999,
+          "wilson_lo": 0.9630051925239981
+        },
+        "swap0": {
+          "benchmarks": 100,
+          "flagged": 100,
+          "mean_overlap_leaked": 1.0,
+          "recall": 1.0,
+          "wilson_hi": 0.9999999999999999,
+          "wilson_lo": 0.9630051925239981
+        },
+        "swap1": {
+          "benchmarks": 100,
+          "flagged": 100,
+          "mean_overlap_leaked": 0.5392615384615386,
+          "recall": 1.0,
+          "wilson_hi": 0.9999999999999999,
+          "wilson_lo": 0.9630051925239981
+        },
+        "swap2": {
+          "benchmarks": 100,
+          "flagged": 100,
+          "mean_overlap_leaked": 0.42466153846153853,
+          "recall": 1.0,
+          "wilson_hi": 0.9999999999999999,
+          "wilson_lo": 0.9630051925239981
+        }
+      },
+      "8": {
+        "shuffle": {
+          "benchmarks": 100,
+          "flagged": 69,
+          "mean_overlap_leaked": 0.11855652173913046,
+          "recall": 0.69,
+          "wilson_hi": 0.7722043679386762,
+          "wilson_lo": 0.5937376052204429
+        },
+        "swap0": {
+          "benchmarks": 100,
+          "flagged": 100,
+          "mean_overlap_leaked": 1.0,
+          "recall": 1.0,
+          "wilson_hi": 0.9999999999999999,
+          "wilson_lo": 0.9630051925239981
+        },
+        "swap1": {
+          "benchmarks": 100,
+          "flagged": 100,
+          "mean_overlap_leaked": 0.3262260869565216,
+          "recall": 1.0,
+          "wilson_hi": 0.9999999999999999,
+          "wilson_lo": 0.9630051925239981
+        },
+        "swap2": {
+          "benchmarks": 100,
+          "flagged": 97,
+          "mean_overlap_leaked": 0.1932347826086957,
+          "recall": 0.97,
+          "wilson_hi": 0.9897456617765851,
+          "wilson_lo": 0.915479219195973
+        }
+      }
+    },
+    "detected_share_n8_full_shuffle": 0.69,
+    "detected_share_n8_identity": 1.0
+  }
+}
