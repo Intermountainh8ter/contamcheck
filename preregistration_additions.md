@@ -127,3 +127,13 @@ Metric: /reorder/detected_share_n8_full_shuffle. Expected: at most 0.20 (identit
 Falsifier: detected share above 0.20 at n=8 under full shuffle, or a null flag rate above 0.0 at n=8.
 
 Run: cargo run --locked -q --release -- reorder --seed 7 --benchmarks 100 --examples 50 --leak-share 0.5 --out results/1323-reorder.json (classes 0, 1, 2 swaps and full shuffle; n 5,8,13).
+
+## 2026-12-01T04:42:32Z shortitems proposal:92bca1b3f2fdba5a60551a789a748bb0619d6a8047e50cdfa2ddc2605b073f51
+
+Hypothesis: with clean seeded benchmarks of 50 items drawn from a Zipf vocabulary of 50 template words, a 20000-token proxy drawn independently from the same vocabulary, and the pre-registered n-gram rule, the false-flag share over 100 benchmarks at n=8 and item length 10 is at most 0.05, while at n=4 and item length 10 it is at least 0.50.
+
+Metric: /shortitems/false_flag_share_n8_len10. Expected: at most 0.05 (n=4 at least 0.50).
+
+Falsifier: false-flag share above 0.05 at n=8 with item length 10, or below 0.50 at n=4 with item length 10.
+
+Run: cargo run --locked -q --release -- shortitems --seed 7 --benchmarks 100 --examples 50 --vocab 50 --proxy-tokens 20000 --out results/1325-shortitems.json (item lengths 5,10,20,30; n 4,8,13).

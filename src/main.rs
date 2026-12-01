@@ -321,6 +321,28 @@ enum Cmd {
         #[arg(long)]
         out: std::path::PathBuf,
     },
+    /// Clean-set false-flag share of the n-gram rule on short items from a
+    /// small vocabulary, by item length and n.
+    Shortitems {
+        #[arg(long, default_value_t = 7)]
+        seed: u64,
+        #[arg(long, default_value_t = 100)]
+        benchmarks: usize,
+        #[arg(long, default_value_t = 50)]
+        examples: usize,
+        #[arg(long, default_value_t = 20000)]
+        proxy_tokens: usize,
+        #[arg(long, default_value_t = 50)]
+        vocab: usize,
+        #[arg(long, default_value_t = 200)]
+        bootstrap: usize,
+        #[arg(long, value_delimiter = ',', default_values_t = vec![5usize, 10, 20, 30])]
+        lens: Vec<usize>,
+        #[arg(long, value_delimiter = ',', default_values_t = vec![4usize, 8, 13])]
+        ns: Vec<usize>,
+        #[arg(long)]
+        out: std::path::PathBuf,
+    },
     /// Clean-set false-flag rate of the n-gram rule with a shared boilerplate
     /// prefix in every item and once in the proxy; no item is copied.
     Boilerplate {
@@ -1377,6 +1399,37 @@ fn main() -> anyhow::Result<()> {
                 "null_flag_rate_by_n": null_by_n,
                 "never_flag_responder_recall_by_n": never,
                 "params": {"seed": seed, "benchmarks": benchmarks, "examples": examples, "tokens": tokens, "sentence_len": contamcheck::reorder::SENT_LEN, "proxy_tokens": proxy_tokens, "vocab": vocab, "bootstrap_iters": bootstrap, "leak_share": leak_share, "ns": ns, "ngram_threshold": Thresholds::default().ngram, "generator": "independent Zipf(s=1) draws; items split into fixed sentences of sentence_len tokens; the first round(leak_share*examples) items are appended to the proxy after k seeded sentence swaps (swap0, swap1, swap2) or a full Fisher-Yates shuffle of sentence order"},
+                "provenance": {
+                    "started_at": format_utc(started),
+                    "seeds": [seed],
+                    "command": cmd.join(" "),
+                    "hardware": "cpu only, no model",
+                    "wall_s": t0.elapsed().as_secs_f64(),
+                    "data_sources": [{"url": "synthetic: seeded Zipf generator in the component, no external data", "license": "MIT (component code)"}]
+                }
+            });
+            std::fs::write(&out, serde_json::to_string_pretty(&v)? + "\n")?;
+            eprintln!("wrote {}", out.display());
+        }
+        Cmd::Shortitems { seed, benchmarks, examples, proxy_tokens, vocab, bootstrap, lens, ns, out } => {
+            let t0 = std::time::Instant::now();
+            let started = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH)?.as_secs();
+            let p = contamcheck::nullcal::Params { seed, benchmarks, examples, tokens: 0, proxy_tokens, vocab, boot_iters: bootstrap, ns: ns.clone() };
+            let res = contamcheck::shortitems::sweep(&p, &lens);
+            let mut by_len = serde_json::Map::new();
+            for (l, per) in &res {
+                let m: serde_json::Map<String, serde_json::Value> = per.iter().map(|(n, c)| (n.to_string(), serde_json::json!({"false_flag_share": c.rate, "flagged": c.flagged, "benchmarks": c.benchmarks, "wilson_lo": c.wilson_lo, "wilson_hi": c.wilson_hi, "mean_overlap": c.mean_overlap}))).collect();
+                by_len.insert(l.to_string(), serde_json::Value::Object(m));
+            }
+            let share = |n: usize, l: usize| res.get(&l).and_then(|m| m.get(&n)).map(|c| c.rate);
+            let cmd: Vec<String> = std::env::args().collect();
+            let v = serde_json::json!({
+                "shortitems": {
+                    "by_len_and_n": by_len,
+                    "false_flag_share_n8_len10": share(8, 10),
+                    "false_flag_share_n4_len10": share(4, 10)
+                },
+                "params": {"seed": seed, "benchmarks": benchmarks, "examples": examples, "proxy_tokens": proxy_tokens, "vocab": vocab, "bootstrap_iters": bootstrap, "lens": lens, "ns": ns, "ngram_threshold": Thresholds::default().ngram, "generator": "benchmark items and proxy drawn independently from one seeded Zipf(s=1) vocabulary; no item is copied, so every flag is a false positive"},
                 "provenance": {
                     "started_at": format_utc(started),
                     "seeds": [seed],

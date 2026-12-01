@@ -1,0 +1,148 @@
+{
+  "params": {
+    "benchmarks": 100,
+    "bootstrap_iters": 200,
+    "examples": 50,
+    "generator": "benchmark items and proxy drawn independently from one seeded Zipf(s=1) vocabulary; no item is copied, so every flag is a false positive",
+    "lens": [
+      5,
+      10,
+      20,
+      30
+    ],
+    "ngram_threshold": 0.05,
+    "ns": [
+      4,
+      8,
+      13
+    ],
+    "proxy_tokens": 20000,
+    "seed": 7,
+    "vocab": 50
+  },
+  "provenance": {
+    "command": "target/release/contamcheck shortitems --seed 7 --benchmarks 100 --examples 50 --vocab 50 --proxy-tokens 20000 --out results/1325-shortitems.json",
+    "data_sources": [
+      {
+        "license": "MIT (component code)",
+        "url": "synthetic: seeded Zipf generator in the component, no external data"
+      }
+    ],
+    "hardware": "cpu only, no model",
+    "seeds": [
+      7
+    ],
+    "started_at": "2026-12-01T04:42:52Z",
+    "wall_s": 2.394419217
+  },
+  "shortitems": {
+    "by_len_and_n": {
+      "10": {
+        "13": {
+          "benchmarks": 100,
+          "false_flag_share": 0.0,
+          "flagged": 0,
+          "mean_overlap": 0.0,
+          "wilson_hi": 0.03699480747600191,
+          "wilson_lo": 0.0
+        },
+        "4": {
+          "benchmarks": 100,
+          "false_flag_share": 1.0,
+          "flagged": 100,
+          "mean_overlap": 0.21313428571428575,
+          "wilson_hi": 0.9999999999999999,
+          "wilson_lo": 0.9630051925239981
+        },
+        "8": {
+          "benchmarks": 100,
+          "false_flag_share": 0.0,
+          "flagged": 0,
+          "mean_overlap": 0.0001333333333333333,
+          "wilson_hi": 0.03699480747600191,
+          "wilson_lo": 0.0
+        }
+      },
+      "20": {
+        "13": {
+          "benchmarks": 100,
+          "false_flag_share": 0.0,
+          "flagged": 0,
+          "mean_overlap": 0.0,
+          "wilson_hi": 0.03699480747600191,
+          "wilson_lo": 0.0
+        },
+        "4": {
+          "benchmarks": 100,
+          "false_flag_share": 1.0,
+          "flagged": 100,
+          "mean_overlap": 0.2100724019607842,
+          "wilson_hi": 0.9999999999999999,
+          "wilson_lo": 0.9630051925239981
+        },
+        "8": {
+          "benchmarks": 100,
+          "false_flag_share": 0.0,
+          "flagged": 0,
+          "mean_overlap": 0.00006153846153846154,
+          "wilson_hi": 0.03699480747600191,
+          "wilson_lo": 0.0
+        }
+      },
+      "30": {
+        "13": {
+          "benchmarks": 100,
+          "false_flag_share": 0.0,
+          "flagged": 0,
+          "mean_overlap": 0.0,
+          "wilson_hi": 0.03699480747600191,
+          "wilson_lo": 0.0
+        },
+        "4": {
+          "benchmarks": 100,
+          "false_flag_share": 1.0,
+          "flagged": 100,
+          "mean_overlap": 0.20933032825467598,
+          "wilson_hi": 0.9999999999999999,
+          "wilson_lo": 0.9630051925239981
+        },
+        "8": {
+          "benchmarks": 100,
+          "false_flag_share": 0.0,
+          "flagged": 0,
+          "mean_overlap": 0.00005217391304347825,
+          "wilson_hi": 0.03699480747600191,
+          "wilson_lo": 0.0
+        }
+      },
+      "5": {
+        "13": {
+          "benchmarks": 100,
+          "false_flag_share": 0.0,
+          "flagged": 0,
+          "mean_overlap": 0.0,
+          "wilson_hi": 0.03699480747600191,
+          "wilson_lo": 0.0
+        },
+        "4": {
+          "benchmarks": 100,
+          "false_flag_share": 1.0,
+          "flagged": 100,
+          "mean_overlap": 0.21580000000000002,
+          "wilson_hi": 0.9999999999999999,
+          "wilson_lo": 0.9630051925239981
+        },
+        "8": {
+          "benchmarks": 100,
+          "false_flag_share": 0.0,
+          "flagged": 0,
+          "mean_overlap": 0.0,
+          "wilson_hi": 0.03699480747600191,
+          "wilson_lo": 0.0
+        }
+      }
+    },
+    "false_flag_share_n4_len10": 1.0,
+    "false_flag_share_n8_len10": 0.0
+  }
+}
