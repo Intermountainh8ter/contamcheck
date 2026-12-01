@@ -9,6 +9,7 @@
 //! `docs/PREREGISTRATION.md`.
 
 pub mod boilerplate;
+pub mod copies;
 pub mod boilerplate_share;
 pub mod datedrift;
 pub mod evasion;

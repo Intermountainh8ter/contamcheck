@@ -157,3 +157,13 @@ Metric: /partialcut/detected_share_frac50_cut25. Expected: at least 0.95 (cutoff
 Falsifier: detected share at fraction 0.5 and cutoff 0.25 below 0.95, or above 0.05 at cutoff 0.50, or above 0.0 at fraction 0.25, or a clean-item false-flag share above 0.0 at n=8.
 
 Run: cargo run --locked -q --release -- partialcut --seed 7 --benchmarks 100 --examples 50 --out results/1327-partialcut.json
+
+## 2026-12-01T04:56:52Z copies proposal:a98540fefb1b006ff45df51dc4f509b23680a75e8feb0443b9801653fb604ce8
+
+Hypothesis: at n=8 on seeded Zipf benchmarks (100 benchmarks of 50 items, 30 tokens, vocabulary 5000, proxy of 20000 tokens) with half of the items leaked verbatim, a minimum-count-2 rule detects at most 5% of leaked items when each is planted once and at least 95% when each is planted twice or more, while the any-match rule detects at least 95% at every copy count and both rules flag at most 1% of clean items. Item match count is the largest number of proxy occurrences of any n-gram of the item.
+
+Metric: /copies/detected_share_count_rule_copies1. Expected: at most 0.05.
+
+Falsifier: detected share of the min-count-2 rule at 1 copy above 0.05, or at 2 copies below 0.95, or any-match detection below 0.95 at any copy count, or clean false-flag share above 0.01.
+
+Run: cargo run --locked -q --release -- copies --seed 7 --benchmarks 100 --examples 50 --out results/1329-copies.json (copies 1,2,5,20).

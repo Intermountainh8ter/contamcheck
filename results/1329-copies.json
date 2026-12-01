@@ -1,0 +1,158 @@
+{
+  "copies": {
+    "by_copies": {
+      "1": {
+        "clean_any_match": {
+          "detected": 0,
+          "detected_share": 0.0,
+          "items": 2500,
+          "wilson_hi": 0.0015342823603537858,
+          "wilson_lo": 0.0
+        },
+        "clean_count_rule": {
+          "detected": 0,
+          "detected_share": 0.0,
+          "items": 2500,
+          "wilson_hi": 0.0015342823603537858,
+          "wilson_lo": 0.0
+        },
+        "leaked_any_match": {
+          "detected": 2500,
+          "detected_share": 1.0,
+          "items": 2500,
+          "wilson_hi": 0.9999999999999998,
+          "wilson_lo": 0.9984657176396461
+        },
+        "leaked_count_rule": {
+          "detected": 0,
+          "detected_share": 0.0,
+          "items": 2500,
+          "wilson_hi": 0.0015342823603537858,
+          "wilson_lo": 0.0
+        }
+      },
+      "2": {
+        "clean_any_match": {
+          "detected": 0,
+          "detected_share": 0.0,
+          "items": 2500,
+          "wilson_hi": 0.0015342823603537858,
+          "wilson_lo": 0.0
+        },
+        "clean_count_rule": {
+          "detected": 0,
+          "detected_share": 0.0,
+          "items": 2500,
+          "wilson_hi": 0.0015342823603537858,
+          "wilson_lo": 0.0
+        },
+        "leaked_any_match": {
+          "detected": 2500,
+          "detected_share": 1.0,
+          "items": 2500,
+          "wilson_hi": 0.9999999999999998,
+          "wilson_lo": 0.9984657176396461
+        },
+        "leaked_count_rule": {
+          "detected": 2500,
+          "detected_share": 1.0,
+          "items": 2500,
+          "wilson_hi": 0.9999999999999998,
+          "wilson_lo": 0.9984657176396461
+        }
+      },
+      "20": {
+        "clean_any_match": {
+          "detected": 0,
+          "detected_share": 0.0,
+          "items": 2500,
+          "wilson_hi": 0.0015342823603537858,
+          "wilson_lo": 0.0
+        },
+        "clean_count_rule": {
+          "detected": 0,
+          "detected_share": 0.0,
+          "items": 2500,
+          "wilson_hi": 0.0015342823603537858,
+          "wilson_lo": 0.0
+        },
+        "leaked_any_match": {
+          "detected": 2500,
+          "detected_share": 1.0,
+          "items": 2500,
+          "wilson_hi": 0.9999999999999998,
+          "wilson_lo": 0.9984657176396461
+        },
+        "leaked_count_rule": {
+          "detected": 2500,
+          "detected_share": 1.0,
+          "items": 2500,
+          "wilson_hi": 0.9999999999999998,
+          "wilson_lo": 0.9984657176396461
+        }
+      },
+      "5": {
+        "clean_any_match": {
+          "detected": 0,
+          "detected_share": 0.0,
+          "items": 2500,
+          "wilson_hi": 0.0015342823603537858,
+          "wilson_lo": 0.0
+        },
+        "clean_count_rule": {
+          "detected": 0,
+          "detected_share": 0.0,
+          "items": 2500,
+          "wilson_hi": 0.0015342823603537858,
+          "wilson_lo": 0.0
+        },
+        "leaked_any_match": {
+          "detected": 2500,
+          "detected_share": 1.0,
+          "items": 2500,
+          "wilson_hi": 0.9999999999999998,
+          "wilson_lo": 0.9984657176396461
+        },
+        "leaked_count_rule": {
+          "detected": 2500,
+          "detected_share": 1.0,
+          "items": 2500,
+          "wilson_hi": 0.9999999999999998,
+          "wilson_lo": 0.9984657176396461
+        }
+      }
+    },
+    "clean_false_flag_share_max": 0.0,
+    "detected_share_any_match_copies1": 1.0,
+    "detected_share_any_match_copies20": 1.0,
+    "detected_share_count_rule_copies1": 0.0,
+    "detected_share_count_rule_copies2": 1.0,
+    "min_count": 2,
+    "n": 8
+  },
+  "params": {
+    "benchmarks": 100,
+    "examples": 50,
+    "generator": "independent Zipf(s=1) draws rendered as ids; even-indexed items (half) are appended to the proxy verbatim the stated number of times, odd-indexed items stay clean; any-match flags an item when any of its n-grams is in the proxy; the count rule flags it when the largest proxy occurrence count of any of its n-grams is at least min_count; shares are over items across all benchmarks",
+    "n": 8,
+    "proxy_tokens": 20000,
+    "seed": 7,
+    "tokens": 30,
+    "vocab": 5000
+  },
+  "provenance": {
+    "command": "target/release/contamcheck copies --seed 7 --benchmarks 100 --examples 50 --out results/1329-copies.json",
+    "data_sources": [
+      {
+        "license": "MIT (component code)",
+        "url": "synthetic: seeded Zipf generator in the component, no external data"
+      }
+    ],
+    "hardware": "cpu only, no model",
+    "seeds": [
+      7
+    ],
+    "started_at": "2026-12-01T04:57:32Z",
+    "wall_s": 1.4871448520000001
+  }
+}

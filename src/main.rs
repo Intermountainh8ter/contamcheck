@@ -321,6 +321,29 @@ enum Cmd {
         #[arg(long)]
         out: std::path::PathBuf,
     },
+    /// Model-free copy-count sweep: any-match rule against a minimum-count rule.
+    Copies {
+        #[arg(long, default_value_t = 7)]
+        seed: u64,
+        #[arg(long, default_value_t = 100)]
+        benchmarks: usize,
+        #[arg(long, default_value_t = 50)]
+        examples: usize,
+        #[arg(long, default_value_t = 30)]
+        tokens: usize,
+        #[arg(long, default_value_t = 20000)]
+        proxy_tokens: usize,
+        #[arg(long, default_value_t = 5000)]
+        vocab: usize,
+        #[arg(long, default_value_t = 8)]
+        n: usize,
+        #[arg(long, default_value_t = 2)]
+        min_count: u32,
+        #[arg(long, value_delimiter = ',', default_values_t = vec![1usize, 2, 5, 20])]
+        copies: Vec<usize>,
+        #[arg(long)]
+        out: std::path::PathBuf,
+    },
     /// Model-free partial-leak sweep: leaked item fraction against a per-item overlap cutoff.
     Partialcut {
         #[arg(long, default_value_t = 7)]
@@ -1445,6 +1468,44 @@ fn main() -> anyhow::Result<()> {
                 "null_flag_rate_by_n": null_by_n,
                 "never_flag_responder_recall_by_n": never,
                 "params": {"seed": seed, "benchmarks": benchmarks, "examples": examples, "tokens": tokens, "sentence_len": contamcheck::reorder::SENT_LEN, "proxy_tokens": proxy_tokens, "vocab": vocab, "bootstrap_iters": bootstrap, "leak_share": leak_share, "ns": ns, "ngram_threshold": Thresholds::default().ngram, "generator": "independent Zipf(s=1) draws; items split into fixed sentences of sentence_len tokens; the first round(leak_share*examples) items are appended to the proxy after k seeded sentence swaps (swap0, swap1, swap2) or a full Fisher-Yates shuffle of sentence order"},
+                "provenance": {
+                    "started_at": format_utc(started),
+                    "seeds": [seed],
+                    "command": cmd.join(" "),
+                    "hardware": "cpu only, no model",
+                    "wall_s": t0.elapsed().as_secs_f64(),
+                    "data_sources": [{"url": "synthetic: seeded Zipf generator in the component, no external data", "license": "MIT (component code)"}]
+                }
+            });
+            std::fs::write(&out, serde_json::to_string_pretty(&v)? + "\n")?;
+            eprintln!("wrote {}", out.display());
+        }
+        Cmd::Copies { seed, benchmarks, examples, tokens, proxy_tokens, vocab, n, min_count, copies, out } => {
+            let t0 = std::time::Instant::now();
+            let started = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH)?.as_secs();
+            let p = contamcheck::evasion::Params { seed, benchmarks, examples, tokens, proxy_tokens, vocab, boot_iters: 0, leak_share: 0.0, ns: vec![n], classes: vec![] };
+            let res = contamcheck::copies::sweep(&p, n, &copies, min_count);
+            let cj = |c: &contamcheck::copies::Cell| serde_json::json!({"detected_share": c.share, "detected": c.detected, "items": c.items, "wilson_lo": c.wilson_lo, "wilson_hi": c.wilson_hi});
+            let mut by = serde_json::Map::new();
+            let mut clean_max = 0.0f64;
+            for (c, r) in &res {
+                clean_max = clean_max.max(r.clean_any.share).max(r.clean_count.share);
+                by.insert(c.to_string(), serde_json::json!({"leaked_any_match": cj(&r.leaked_any), "leaked_count_rule": cj(&r.leaked_count), "clean_any_match": cj(&r.clean_any), "clean_count_rule": cj(&r.clean_count)}));
+            }
+            let g = |c: usize, f: fn(&contamcheck::copies::Row) -> f64| res.get(&c).map(f);
+            let cmd: Vec<String> = std::env::args().collect();
+            let v = serde_json::json!({
+                "copies": {
+                    "n": n,
+                    "min_count": min_count,
+                    "by_copies": by,
+                    "detected_share_count_rule_copies1": g(1, |r| r.leaked_count.share),
+                    "detected_share_count_rule_copies2": g(2, |r| r.leaked_count.share),
+                    "detected_share_any_match_copies1": g(1, |r| r.leaked_any.share),
+                    "detected_share_any_match_copies20": g(20, |r| r.leaked_any.share),
+                    "clean_false_flag_share_max": clean_max
+                },
+                "params": {"seed": seed, "benchmarks": benchmarks, "examples": examples, "tokens": tokens, "proxy_tokens": proxy_tokens, "vocab": vocab, "n": n, "generator": "independent Zipf(s=1) draws rendered as ids; even-indexed items (half) are appended to the proxy verbatim the stated number of times, odd-indexed items stay clean; any-match flags an item when any of its n-grams is in the proxy; the count rule flags it when the largest proxy occurrence count of any of its n-grams is at least min_count; shares are over items across all benchmarks"},
                 "provenance": {
                     "started_at": format_utc(started),
                     "seeds": [seed],
