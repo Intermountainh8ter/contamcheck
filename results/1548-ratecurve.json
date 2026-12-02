@@ -1,0 +1,113 @@
+{
+  "never_flag_responder_recall_by_n": {
+    "13": 0.0,
+    "5": 0.0,
+    "8": 0.0
+  },
+  "null_flag_rate_by_n": {
+    "13": 0.0,
+    "5": 0.0,
+    "8": 0.0
+  },
+  "params": {
+    "benchmarks": 100,
+    "bootstrap_iters": 200,
+    "examples": 50,
+    "generator": "independent Zipf(s=1) draws; the first round(leak_share*examples) items are appended to the proxy with every token rewritten by a fresh Zipf draw at the swept rate",
+    "leak_share": 0.5,
+    "ngram_threshold": 0.05,
+    "ns": [
+      5,
+      8,
+      13
+    ],
+    "proxy_tokens": 20000,
+    "rates": [
+      0.0,
+      0.05,
+      0.1,
+      0.12,
+      0.14,
+      0.16,
+      0.18,
+      0.2,
+      0.25,
+      0.3,
+      0.35,
+      0.4,
+      0.5
+    ],
+    "seed": 7,
+    "tokens": 30,
+    "vocab": 5000
+  },
+  "provenance": {
+    "command": "target/release/contamcheck ratecurve --seed 7 --benchmarks 100 --examples 50 --leak-share 0.5 --out results/1548-ratecurve.json",
+    "data_sources": [
+      {
+        "license": "MIT (component code)",
+        "url": "synthetic: seeded Zipf generator in the component, no external data"
+      }
+    ],
+    "hardware": "cpu only, no model",
+    "seeds": [
+      7
+    ],
+    "started_at": "2026-12-02T08:59:14Z",
+    "wall_s": 10.210183704
+  },
+  "recall_by_rewrite_rate": {
+    "by_n": {
+      "13": {
+        "0": 1.0,
+        "0.05": 1.0,
+        "0.1": 1.0,
+        "0.12": 0.99,
+        "0.14": 0.81,
+        "0.16": 0.53,
+        "0.18": 0.21,
+        "0.2": 0.1,
+        "0.25": 0.01,
+        "0.3": 0.0,
+        "0.35": 0.0,
+        "0.4": 0.0,
+        "0.5": 0.0
+      },
+      "5": {
+        "0": 1.0,
+        "0.05": 1.0,
+        "0.1": 1.0,
+        "0.12": 1.0,
+        "0.14": 1.0,
+        "0.16": 1.0,
+        "0.18": 1.0,
+        "0.2": 1.0,
+        "0.25": 1.0,
+        "0.3": 1.0,
+        "0.35": 0.85,
+        "0.4": 0.19,
+        "0.5": 0.0
+      },
+      "8": {
+        "0": 1.0,
+        "0.05": 1.0,
+        "0.1": 1.0,
+        "0.12": 1.0,
+        "0.14": 1.0,
+        "0.16": 1.0,
+        "0.18": 1.0,
+        "0.2": 1.0,
+        "0.25": 0.56,
+        "0.3": 0.05,
+        "0.35": 0.0,
+        "0.4": 0.0,
+        "0.5": 0.0
+      }
+    }
+  },
+  "summary": {
+    "rate_at_half_recall_n13": 0.18,
+    "rate_at_half_recall_n5": 0.4,
+    "rate_at_half_recall_n8": 0.3
+  }
+}

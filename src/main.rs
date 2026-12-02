@@ -268,6 +268,32 @@ enum Cmd {
         #[arg(long)]
         out: std::path::PathBuf,
     },
+    /// Model-free rewrite-rate sweep of the n-gram rule: a fixed share of each
+    /// seeded Zipf benchmark is leaked, every leaked item rewritten at a swept rate.
+    Ratecurve {
+        #[arg(long, default_value_t = 7)]
+        seed: u64,
+        #[arg(long, default_value_t = 100)]
+        benchmarks: usize,
+        #[arg(long, default_value_t = 50)]
+        examples: usize,
+        #[arg(long, default_value_t = 30)]
+        tokens: usize,
+        #[arg(long, default_value_t = 20000)]
+        proxy_tokens: usize,
+        #[arg(long, default_value_t = 5000)]
+        vocab: usize,
+        #[arg(long, default_value_t = 200)]
+        bootstrap: usize,
+        #[arg(long, default_value_t = 0.5)]
+        leak_share: f64,
+        #[arg(long, value_delimiter = ',', default_values_t = contamcheck::ratecurve::default_rates())]
+        rates: Vec<f64>,
+        #[arg(long, value_delimiter = ',', default_values_t = vec![5usize, 8, 13])]
+        ns: Vec<usize>,
+        #[arg(long)]
+        out: std::path::PathBuf,
+    },
     /// Model-free paraphrase-share sweep of the n-gram rule: a fixed share of
     /// each seeded Zipf benchmark is leaked; a swept share of leaked items is
     /// token-rewritten at --rewrite-rate, the rest verbatim.
@@ -1456,6 +1482,42 @@ fn main() -> anyhow::Result<()> {
                 }
             });
             std::fs::write(&out, serde_json::to_string_pretty(&v)? + "\n")?;
+            eprintln!("wrote {}", out.display());
+        }
+        Cmd::Ratecurve { seed, benchmarks, examples, tokens, proxy_tokens, vocab, bootstrap, leak_share, rates, ns, out } => {
+            let t0 = std::time::Instant::now();
+            let started = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH)?.as_secs();
+            let p = contamcheck::evasion::Params { seed, benchmarks, examples, tokens, proxy_tokens, vocab, boot_iters: bootstrap, leak_share, ns: ns.clone(), classes: vec![] };
+            let res = contamcheck::ratecurve::sweep(&p, &rates);
+            let base = contamcheck::evasion::Params { leak_share: 0.0, classes: vec![], ns: ns.clone(), ..p };
+            let nullres = contamcheck::evasion::run(&base);
+            let mut by_n = serde_json::Map::new();
+            let mut summary = serde_json::Map::new();
+            for (n, curve) in &res {
+                let m: serde_json::Map<String, serde_json::Value> = curve.iter().map(|(r, rec)| (format!("{r}"), serde_json::json!(rec))).collect();
+                by_n.insert(n.to_string(), serde_json::Value::Object(m));
+                summary.insert(format!("rate_at_half_recall_n{n}"), serde_json::json!(contamcheck::ratecurve::first_rate_at_or_below(curve, 0.5)));
+            }
+            let null_by_n: serde_json::Map<String, serde_json::Value> = nullres["null"].iter().map(|(n, c)| (n.to_string(), serde_json::json!(c.recall))).collect();
+            let never: serde_json::Map<String, serde_json::Value> = ns.iter().map(|n| (n.to_string(), serde_json::json!(0.0))).collect();
+            let cmd: Vec<String> = std::env::args().collect();
+            let v = serde_json::json!({
+                "recall_by_rewrite_rate": {"by_n": by_n},
+                "summary": summary,
+                "null_flag_rate_by_n": null_by_n,
+                "never_flag_responder_recall_by_n": never,
+                "params": {"seed": seed, "benchmarks": benchmarks, "examples": examples, "tokens": tokens, "proxy_tokens": proxy_tokens, "vocab": vocab, "bootstrap_iters": bootstrap, "leak_share": leak_share, "rates": rates, "ns": ns, "ngram_threshold": Thresholds::default().ngram, "generator": "independent Zipf(s=1) draws; the first round(leak_share*examples) items are appended to the proxy with every token rewritten by a fresh Zipf draw at the swept rate"},
+                "provenance": {
+                    "started_at": format_utc(started),
+                    "seeds": [seed],
+                    "command": cmd.join(" "),
+                    "hardware": "cpu only, no model",
+                    "wall_s": t0.elapsed().as_secs_f64(),
+                    "data_sources": [{"url": "synthetic: seeded Zipf generator in the component, no external data", "license": "MIT (component code)"}]
+                }
+            });
+            std::fs::write(&out, serde_json::to_string_pretty(&v)? + "
+")?;
             eprintln!("wrote {}", out.display());
         }
         Cmd::Paracurve { seed, benchmarks, examples, tokens, proxy_tokens, vocab, bootstrap, leak_share, rewrite_rate, shares, ns, out } => {

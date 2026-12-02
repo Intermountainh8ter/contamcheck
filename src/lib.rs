@@ -21,6 +21,7 @@ pub mod options;
 pub mod paracurve;
 pub mod partialcut;
 pub mod proxyscale;
+pub mod ratecurve;
 pub mod reorder;
 pub mod shortitems;
 pub mod split;

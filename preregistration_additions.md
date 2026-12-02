@@ -187,3 +187,13 @@ Metric: /options/detected_share_fullshuffle_n8. Expected: decreases relative to 
 Falsifier: the full-shuffle detected share at n=8 is above 0.60 (stem n-grams alone carry the detection), or the null flag share at n=8 is above 0.0.
 
 Run: cargo run --locked -q --release -- options --seed 7 --benchmarks 100 --examples 50 --out results/1335-options.json
+
+## 2026-12-02T08:58:07Z ratecurve proposal:d81148e28cac09b37190d2687473a35756a734c4de516b16fb81f6a53c8fe591
+
+Hypothesis: at n=13 with 50% of each seeded Zipf benchmark leaked into the proxy, the token rewrite rate at which flag recall first falls to 0.5 or below lies between 0.12 and 0.20; at n=5 that rate is above 0.30; the null flag rate stays 0.0 at both.
+
+Metric: /summary/rate_at_half_recall_n13. Expected: between 0.12 and 0.20.
+
+Falsifier: the n=13 half-recall rate is below 0.12 or above 0.20, or the n=5 half-recall rate is at or below 0.30, or the null flag rate is above 0.0 at either n.
+
+Run: cargo run --locked -q --release -- ratecurve --seed 7 --benchmarks 100 --examples 50 --leak-share 0.5 --out results/1548-ratecurve.json
